@@ -1,20 +1,22 @@
 ---
-name: ko_lernen — Korean Learning App (A1→B2)
+name: Hangul Sori (한글소리) — Korean Learning App
 tools: [Flutter, Dart, Firebase, Firestore, Cloud Functions]
-image: /assets/img/ko-lernen.svg
-description: A personal Korean-language trainer for German speakers (A1→B2), built with Flutter and Firebase — spaced-repetition learning data modeled in Firestore.
+image: /assets/img/hangul-sori.png
+description: A Korean-learning app built around a hanok courtyard and two mascots (a tiger, a magpie) instead of flashcard drills — turn any textbook page into your own vocabulary list with a photo.
 weight: 5
 ---
 
-# ko_lernen — Korean Learning App (A1→B2)
+# Hangul Sori (한글소리) — Korean Learning App
 
-**A mobile Korean trainer for German speakers**, built end-to-end with Flutter and Firebase — from data model to store-ready Android build.
+**A Korean trainer that trades flashcard grind for a place** — a quiet hanok courtyard where two companions guide the way: a tiger for vocabulary and grammar, a magpie for quick games. Built end-to-end with Flutter and Firebase, from data model to store-ready Android build.
 
 ## What it does
 
-- Structured curriculum from **A1 to B2**, organized as lessons, vocabulary decks and review sessions
-- **Progress tracking per learner** — learning data is modeled in Firestore with security rules that keep each user's data private
-- Localized UI (German ↔ Korean), audio support and offline-friendly assets
+- Learning framed as a **hanok courtyard experience** instead of a drill list — German, English and Korean UI
+- **Photo → word list**: turn any textbook page into your own vocabulary set with a single photo
+- Structured curriculum toward **A1 → B2**, with spaced-repetition review sessions
+- **100% offline, no ads** — designed to respect a learner's time and data
+- **Progress tracking per learner**, modeled in Firestore with security rules that keep each user's data private
 
 ## Engineering
 
@@ -26,6 +28,6 @@ weight: 5
 
 - Modeling **learning data** (progress, repetition intervals, error rates) so it can later be analyzed
 - Shipping discipline: store listing, privacy policy, beta-install guide — the unglamorous parts done properly
-- Bridging my language background (Korean native, German C1) with software engineering
+- Bridging my language background (Korean native, German C1) with software engineering and product design
 
 > The repository is private; a code walkthrough is available on request.
