@@ -1,19 +1,27 @@
-- name: Python (pandas · numpy · scikit-learn)
-  percentage: 90
+- name: Power BI (DAX, Power Query)
+  percentage: 85
   color: primary
 
-- name: SQL (PostgreSQL · BigQuery)
+- name: SQL
   percentage: 85
   color: info
 
-- name: TypeScript / React
-  percentage: 75
+- name: Excel
+  percentage: 90
   color: secondary
 
-- name: Jupyter · Streamlit
-  percentage: 90
+- name: Python (pandas)
+  percentage: 85
   color: success
 
-- name: Supabase · Postgres RLS
-  percentage: 70
+- name: Data Visualization
+  percentage: 88
+  color: info
+
+- name: ETL & Data Pipelines
+  percentage: 75
   color: warning
+
+- name: Automation & APIs (GitHub Actions)
+  percentage: 75
+  color: danger

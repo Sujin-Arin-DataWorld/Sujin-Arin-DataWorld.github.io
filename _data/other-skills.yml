@@ -1,15 +1,19 @@
-- name: Data Visualization (Plotly · Leaflet · D3)
+- name: Business Intelligence & Reporting
   percentage: 85
   color: info
 
-- name: Geo / Open Data (OSM · CKAN · GTFS)
+- name: Open Data & Public-Sector Analytics
   percentage: 80
   color: success
 
-- name: LLM Integration (Claude API · OpenAI)
-  percentage: 75
+- name: Data Storytelling
+  percentage: 90
   color: primary
 
-- name: Languages — KO native · EN C1 · DE B2/C1
-  percentage: 90
+- name: Process Automation
+  percentage: 78
   color: warning
+
+- name: Statistical Analysis
+  percentage: 75
+  color: danger

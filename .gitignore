@@ -1,19 +1,9 @@
-# Jekyll build artifacts (GitHub Pages rebuilds these — never commit)
-_site/
-.jekyll-cache/
-.jekyll-metadata
-.sass-cache/
-
-# Ruby
+# Ruby Gems
 *.gem
-.bundle/
-vendor/
 
-# Design files
+# Design Files
 *.psd
 *.ai
 
-# OS / editor
-.DS_Store
-.idea/
-*.swp
+# IntelliJ
+.idea

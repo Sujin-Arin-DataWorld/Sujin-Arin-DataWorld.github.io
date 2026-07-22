@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wiesbaden-Lagebild · Echtzeit-Daten der Landeshauptstadt</title>
+
+  <!-- Google Analytics (GA4). Must stay above the "Leaflet" block below —
+       build_v2.sh's head-extraction (sed, line 21) only keeps head content
+       up through the Leaflet <link>; anything placed after it is dropped
+       from the built/deployed file. -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-QTCVMKSQ9H"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-QTCVMKSQ9H');
+  </script>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- v2.7: Fraunces → Lora to match wiesbaden.de official typography (Inter body + Lora display).
+       Both Lora & Inter are OFL/free; we keep JetBrains Mono for tabular data. -->
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- Fuse.js (BM25 / fuzzy search for Datenassistent — ~10KB gzipped) -->
+  <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- TICKER BAR -->
+  <div class="ticker-bar">
+    <div class="ticker-label" data-i18n="liveLabel">LIVE</div>
+    <div class="ticker-content" id="ticker-content"></div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-left">
+      <h1>WIESBADEN<span class="accent-letter">·</span><span data-i18n="title_short">LAGEBILD</span></h1>
+      <p>
+        <span class="live-dot"></span>
+        <span data-i18n="subtitle">Echtzeit-Daten der Landeshauptstadt</span>
+        ·
+        <span id="live-time">00:00:00</span>
+      </p>
+    </div>
+    <div class="header-right">
+      <div class="lang-toggle">
+        <button class="lang-btn active" data-lang="de" lang="de">DE</button>
+        <button class="lang-btn" data-lang="en" lang="en">EN</button>
+        <button class="lang-btn" data-lang="tr" lang="tr">TR</button>
+        <button class="lang-btn" data-lang="ua" lang="uk">UA</button>
+        <button class="lang-btn" data-lang="kr" lang="ko">KR</button>
+        <button class="lang-btn lang-btn-ls" data-lang="ls" lang="de" title="Leichte Sprache (BFSG 2025)" aria-label="Leichte Sprache">LS</button>
+      </div>
+      <div class="stand-stamp" aria-label="Aktualisierungsstand">
+        <span class="stand-row"><span class="stand-label" data-i18n="stand_last">LETZTE AKTUALISIERUNG</span><span class="stand-value" id="stand-last">02.05.2026</span></span>
+        <span class="stand-row"><span class="stand-label" data-i18n="stand_next">NÄCHSTE AKTUALISIERUNG</span><span class="stand-value" id="stand-next">30.06.2026</span></span>
+      </div>
+      <button class="kpi-curator-btn" id="curator-btn" data-i18n-title="curator_button" title="KPI anpassen">
+        <span data-i18n="curator_button">KPI anpassen</span>
+      </button>
+      <!-- v2.2 GSM dialect: light-only, no dark toggle.
+           Government dashboards (BMWK Konjunktur, Destatis Atlas, Eurostat)
+           ship light-only; toggle removed for visual-language consistency. -->
+    </div>
+  </header>
+
+  <!-- v2.1 — VIEW NAVIGATION -->
+  <nav class="view-nav" role="navigation" aria-label="Hauptnavigation">
+    <button class="view-nav-btn active" data-view="home">
+      <span class="view-nav-icon" data-icon="home" aria-hidden="true"></span>
+      <span data-i18n="nav_home">Übersicht</span>
+    </button>
+    <button class="view-nav-btn" data-view="alltag">
+      <span class="view-nav-icon" data-icon="cart" aria-hidden="true"></span>
+      <span data-i18n="nav_alltag">Alltag</span>
+    </button>
+    <button class="view-nav-btn" data-view="wohnen">
+      <span class="view-nav-icon" data-icon="building" aria-hidden="true"></span>
+      <span data-i18n="nav_wohnen">Wohnen</span>
+    </button>
+    <button class="view-nav-btn" data-view="demokratie">
+      <span class="view-nav-icon" data-icon="ballot" aria-hidden="true"></span>
+      <span data-i18n="nav_demokratie">Demokratie</span>
+    </button>
+    <button class="view-nav-btn" data-view="mitmachen">
+      <span class="view-nav-icon" data-icon="users" aria-hidden="true"></span>
+      <span data-i18n="nav_mitmachen">Mitmachen</span>
+    </button>
+    <button class="view-nav-btn" data-view="daten">
+      <span class="view-nav-icon" data-icon="search" aria-hidden="true"></span>
+      <span data-i18n="nav_daten">Daten</span>
+    </button>
+  </nav>
+
+  <!-- v2.1 — Leichte-Sprache info banner (only visible when LS is active) -->
+  <div class="ls-banner" lang="de" role="note">
+    <strong>Sie lesen den Bericht in Leichter Sprache.</strong>
+    <span>Die Texte sind kurz. Die Wörter sind einfach. Die Schrift ist groß.</span>
+    <span>Sie können oben rechts auf <strong>DE</strong> klicken. Dann sehen Sie den normalen Bericht.</span>
+  </div>
+
+  <!-- ============================================
+       VIEW: HOME (Übersicht)
+       ============================================ -->
+  <div class="view active" id="view-home" data-view="home">
+
+  <!-- v2.1 — MEIN ORTSBEZIRK (personalized district view) -->
+  <section class="map-section" style="grid-template-columns: 1fr; padding: 20px 48px 0 48px;">
+    <div class="map-container" style="padding:18px 22px;">
+      <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin-bottom:6px;">
+        <span class="section-icon" data-icon="map-pin" data-icon-size="22" aria-hidden="true"></span>
+        <h2 style="font-family: var(--font-display); font-size:20px; margin:0;" data-i18n="mo_title">Mein Ortsbezirk</h2>
+        <p style="margin:0; font-size:12px; color: var(--text-secondary); flex:1; min-width:200px;" data-i18n="mo_subtitle">Wähle deinen Ortsbezirk — alle KPIs auf einen Blick, mit Vergleich zum Stadt-Durchschnitt.</p>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:10px;">
+        <label for="mo-select" style="font-size:11px; color: var(--text-tertiary); font-family: var(--font-mono); letter-spacing:.06em;" data-i18n="mo_pick">ORTSBEZIRK:</label>
+        <select id="mo-select" aria-label="Ortsbezirk wählen" style="padding:7px 12px; background:var(--bg-secondary); color:var(--text-primary); border:1px solid var(--border); border-radius:4px; font-family: inherit; font-size:13px; min-width:240px;"></select>
+        <button id="mo-clear" class="btn-secondary btn-with-icon" style="padding:7px 14px; font-size:11px;"><span data-icon="x" data-icon-size="12" aria-hidden="true"></span><span data-i18n="mo_clear">Zurücksetzen</span></button>
+      </div>
+      <div id="mo-cards" style="display:none; margin-top:18px;"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       MEIN KIEZ — citizen-life external sources, integrated into
+       home view. Reads district from #mo-select (shared state).
+       ============================================================ -->
+  <section class="map-section" style="grid-template-columns: 1fr; padding: 8px 48px 0 48px;">
+    <div class="map-container" style="padding: 24px 28px;">
+      <div class="section-major" style="margin-bottom: 16px;">
+        <h2 class="section-major-title"><span class="section-icon-inline" data-icon="building" aria-hidden="true"></span><span data-i18n="kiez_title">Mein Kiez — Was ist hier los?</span></h2>
+        <p class="section-major-subtitle" data-i18n="kiez_subtitle">Daten, die Bürger:innen wirklich fragen — Cafés, Parken, Preise, Müllabfuhr, Sicherheit, Events. 6 Quellen, transparent verlinkt.</p>
+      </div>
+
+      <!-- 6-card category grid (Seoul-style) -->
+      <div class="kiez-grid" role="list">
+        <button type="button" class="kiez-card" data-kiez-card="gastro" role="listitem" aria-labelledby="kiez-gastro-title">
+          <div class="kiez-card-icon" data-icon="coffee" data-icon-size="24" aria-hidden="true"></div>
+          <h3 id="kiez-gastro-title" class="kiez-card-title" data-i18n="kiez_gastro_title">Gastronomie</h3>
+          <div class="kiez-card-headline" id="kiez-gastro-headline">—</div>
+          <div class="kiez-card-sub" data-i18n="kiez_gastro_sub">Restaurants, Cafés, Bars, Pubs · OSM</div>
+          <div class="kiez-card-cta" data-i18n="kiez_card_open">Details ansehen</div>
+        </button>
+
+        <button type="button" class="kiez-card" data-kiez-card="parking" role="listitem" aria-labelledby="kiez-parking-title">
+          <div class="kiez-card-icon" data-icon="parking" data-icon-size="24" aria-hidden="true"></div>
+          <h3 id="kiez-parking-title" class="kiez-card-title" data-i18n="kiez_parking_title">Parken</h3>
+          <div class="kiez-card-headline" id="kiez-parking-headline">—</div>
+          <div class="kiez-card-sub" data-i18n="kiez_parking_sub">Parkplätze · OSM</div>
+          <div class="kiez-card-cta" data-i18n="kiez_card_open">Details ansehen</div>
+        </button>
+
+        <button type="button" class="kiez-card" data-kiez-card="cpi" role="listitem" aria-labelledby="kiez-cpi-title">
+          <div class="kiez-card-icon" data-icon="euro" data-icon-size="24" aria-hidden="true"></div>
+          <h3 id="kiez-cpi-title" class="kiez-card-title" data-i18n="kiez_cpi_title">Lebensmittelpreise</h3>
+          <div class="kiez-card-headline" id="kiez-cpi-headline">—</div>
+          <div class="kiez-card-sub" data-i18n="kiez_cpi_sub">VPI Deutschland · destatis</div>
+          <div class="kiez-card-cta" data-i18n="kiez_card_open">Details ansehen</div>
+        </button>
+
+        <button type="button" class="kiez-card" data-kiez-card="elw" role="listitem" aria-labelledby="kiez-elw-title">
+          <div class="kiez-card-icon" data-icon="recycle" data-icon-size="24" aria-hidden="true"></div>
+          <h3 id="kiez-elw-title" class="kiez-card-title" data-i18n="kiez_elw_title">Müllabfuhr</h3>
+          <div class="kiez-card-headline" id="kiez-elw-headline">—</div>
+          <div class="kiez-card-sub" data-i18n="kiez_elw_sub">Stadtweite Rhythmen · ELW</div>
+          <div class="kiez-card-cta" data-i18n="kiez_card_open">Details ansehen</div>
+        </button>
+
+        <button type="button" class="kiez-card" data-kiez-card="pks" role="listitem" aria-labelledby="kiez-pks-title">
+          <div class="kiez-card-icon" data-icon="shield-alert" data-icon-size="24" aria-hidden="true"></div>
+          <h3 id="kiez-pks-title" class="kiez-card-title" data-i18n="kiez_pks_title">Sicherheit</h3>
+          <div class="kiez-card-headline" id="kiez-pks-headline">—</div>
+          <div class="kiez-card-sub" data-i18n="kiez_pks_sub">PKS 2025 · Polizei Hessen</div>
+          <div class="kiez-card-cta" data-i18n="kiez_card_open">Details ansehen</div>
+        </button>
+
+        <button type="button" class="kiez-card" data-kiez-card="events" role="listitem" aria-labelledby="kiez-events-title">
+          <div class="kiez-card-icon" data-icon="sparkles" data-icon-size="24" aria-hidden="true"></div>
+          <h3 id="kiez-events-title" class="kiez-card-title" data-i18n="kiez_events_title">Events</h3>
+          <div class="kiez-card-headline" id="kiez-events-headline">—</div>
+          <div class="kiez-card-sub" data-i18n="kiez_events_sub">Top 2026 · Stadt Wiesbaden</div>
+          <div class="kiez-card-cta" data-i18n="kiez_card_open">Details ansehen</div>
+        </button>
+      </div>
+
+      <!-- Detail drawer panel — shows when a card is clicked -->
+      <section id="kiez-detail" class="kiez-detail" hidden aria-live="polite">
+        <header class="kiez-detail-header">
+          <h3 id="kiez-detail-title" class="kiez-detail-title">—</h3>
+          <button type="button" id="kiez-detail-close" class="kiez-detail-close" aria-label="Schließen" data-i18n-aria="kiez_detail_close"><span data-icon="x" data-icon-size="14" aria-hidden="true"></span></button>
+        </header>
+        <div id="kiez-detail-body" class="kiez-detail-body"></div>
+        <footer class="kiez-detail-footer">
+          <a id="kiez-detail-source" target="_blank" rel="noopener" class="kiez-detail-source-link"></a>
+        </footer>
+      </section>
+
+      <!-- Honesty footer -->
+      <p class="kiez-honesty-note" data-i18n="kiez_honesty">
+        Diese Seite zeigt Daten aus 6 verschiedenen Quellen. 3 sind automatisch (OSM, destatis), 3 manuell gepflegt mit Quellverlink (ELW, PKS, Stadt-Veranstaltungskalender). Lücken im 232-Datensätze-Katalog der Stadt sind hier sichtbar gemacht — kein Ersatz für die jeweilige Originalquelle.
+      </p>
+    </div>
+  </section>
+
+  <!-- KPI GRID -->
+  <section class="kpi-section" id="kpi-grid"></section>
+
+  <!-- MAP SECTION -->
+  <section class="map-section">
+    <aside class="map-controls">
+      <h3 data-i18n="layers">EBENEN</h3>
+      <!-- v2.7: 11 layers grouped into 5 themes for clarity. Default = Bevölkerung. -->
+      <div class="layer-dropdown">
+        <select id="layer-select" class="layer-select" aria-label="Choose map layer">
+          <optgroup label="Bevölkerung" data-i18n-group="bevoelkerung">
+            <option value="pop"        data-i18n="layer_pop"        selected>Bevölkerung</option>
+            <option value="foreign"    data-i18n="layer_foreign">Ausländeranteil</option>
+          </optgroup>
+          <optgroup label="Wohnen" data-i18n-group="wohnen">
+            <option value="rent"       data-i18n="layer_rent">Mietspiegel · €/m²</option>
+            <option value="baustellen" data-i18n="layer_construction">Bautätigkeit</option>
+            <option value="sozialwohn" data-i18n="layer_sozialwohn">Sozialwohnungen</option>
+          </optgroup>
+          <optgroup label="Soziales" data-i18n-group="soziales">
+            <option value="kita"       data-i18n="layer_kita">Kita-Versorgung u3</option>
+            <option value="kaufkraft"  data-i18n="layer_kaufkraft">Kaufkraft / Einw.</option>
+            <option value="turnout"    data-i18n="layer_turnout">Wahlbeteiligung 2026</option>
+          </optgroup>
+          <optgroup label="Umwelt" data-i18n-group="umwelt">
+            <option value="aqi"        data-i18n="layer_air">Luftqualität (AQI)</option>
+          </optgroup>
+          <optgroup label="Mobilität" data-i18n-group="mobilitaet">
+            <option value="charging"   data-i18n="layer_charging">E-Ladesäulen</option>
+          </optgroup>
+        </select>
+        <div id="layer-why" class="layer-why" aria-live="polite"></div>
+      </div>
+
+      <div class="timeline-block">
+        <div class="timeline-label" data-i18n="timeline">ZEITREIHE</div>
+        <input type="range" min="0" max="6" value="6" step="1" class="timeline-slider" id="timeline-slider">
+        <div class="timeline-year" id="timeline-year">2026</div>
+        <div class="timeline-pop" id="timeline-pop">300.089 · 25,1% Ausländer</div>
+      </div>
+    </aside>
+
+    <div class="map-wrapper">
+      <div class="map-header">
+        <div>
+          <h2 data-i18n="map_title">Stadtkarte mit Datenebenen</h2>
+          <p data-i18n="map_subtitle">26 Ortsbezirke · Klick für Details</p>
+        </div>
+        <div class="legend">
+          <span>min</span>
+          <div class="legend-bar">
+            <div style="background: rgba(27, 43, 76, 0.2)"></div>
+            <div style="background: rgba(27, 43, 76, 0.4)"></div>
+            <div style="background: rgba(27, 43, 76, 0.6)"></div>
+            <div style="background: rgba(27, 43, 76, 0.8)"></div>
+            <div style="background: rgba(27, 43, 76, 1)"></div>
+          </div>
+          <span>max</span>
+        </div>
+      </div>
+      <div id="map"></div>
+      <div id="print-map" class="print-only" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- BOTTOM GRID: STORIES + CITIZEN -->
+  <section class="bottom-grid">
+    <div class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="stories_title">Daten-Stories</h2>
+        <p data-i18n="stories_subtitle">Kuratiert vom Amt für Statistik</p>
+      </div>
+      <div class="story-list" id="story-list"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2 data-i18n="citizen_title">Bürger-Hinweise</h2>
+        <p data-i18n="citizen_subtitle">Citizen Science · Status</p>
+      </div>
+      <div class="report-stats">
+        <div class="report-stat open">
+          <div class="report-stat-num" id="rep-open">0</div>
+          <div class="report-stat-label" id="rep-open-label">offen</div>
+        </div>
+        <div class="report-stat progress">
+          <div class="report-stat-num" id="rep-progress">0</div>
+          <div class="report-stat-label" id="rep-progress-label">in Bearb.</div>
+        </div>
+        <div class="report-stat resolved">
+          <div class="report-stat-num" id="rep-resolved">0</div>
+          <div class="report-stat-label" id="rep-resolved-label">erledigt</div>
+        </div>
+      </div>
+      <div class="report-list" id="report-list"></div>
+      <button class="btn-primary" id="btn-send" data-i18n="citizen_send">Hinweis senden</button>
+    </div>
+  </section>
+
+  <!-- DETAIL PANEL -->
+  <aside class="detail-panel" id="detail-panel">
+    <div class="detail-header">
+      <span class="detail-label" data-i18n="detail_district">ORTSBEZIRK</span>
+      <button class="detail-close" id="detail-close">×</button>
+    </div>
+    <div class="detail-name" id="detail-name">-</div>
+    <div class="detail-id" id="detail-id">-</div>
+    <div class="detail-stats">
+      <div class="detail-stat">
+        <div class="detail-stat-label" data-i18n="detail_population">Einwohner</div>
+        <div class="detail-stat-value" id="stat-pop">-</div>
+      </div>
+      <div class="detail-stat">
+        <div class="detail-stat-label" data-i18n="detail_foreign">Ausländer</div>
+        <div class="detail-stat-value" id="stat-foreign">-</div>
+      </div>
+      <div class="detail-stat">
+        <div class="detail-stat-label" data-i18n="detail_age">Ø Alter</div>
+        <div class="detail-stat-value" id="stat-age">-</div>
+      </div>
+      <div class="detail-stat">
+        <div class="detail-stat-label" data-i18n="detail_rent">Kaltmiete Ø</div>
+        <div class="detail-stat-value" id="stat-rent">-</div>
+      </div>
+      <div class="detail-stat">
+        <div class="detail-stat-label" data-i18n="detail_kita">Kita-Plätze frei</div>
+        <div class="detail-stat-value" id="stat-kita">-</div>
+      </div>
+      <div class="detail-stat">
+        <div class="detail-stat-label" data-i18n="detail_complaints">Bearbeitungszeit</div>
+        <div class="detail-stat-value" id="stat-complaints">-</div>
+      </div>
+    </div>
+    <div class="detail-actions">
+      <div class="detail-actions-title" data-i18n="detail_action_title">Was kann ich tun?</div>
+      <button class="detail-action-btn" onclick="document.getElementById('modal-backdrop').classList.add('active')">
+        <span class="detail-action-icon" data-icon="clipboard" aria-hidden="true"></span>
+        <span class="detail-action-label" data-i18n="detail_action_report">Mängel melden</span>
+      </button>
+      <button class="detail-action-btn" onclick="window.open('https://wiesbadenwirkt.de','_blank')">
+        <span class="detail-action-icon" data-icon="ballot" aria-hidden="true"></span>
+        <span class="detail-action-label" data-i18n="detail_action_participate">Beteiligungsverfahren ansehen</span>
+      </button>
+      <button class="detail-action-btn" onclick="alert('CSV-Download (Mock)')">
+        <span class="detail-action-icon" data-icon="chart-bar" aria-hidden="true"></span>
+        <span class="detail-action-label" data-i18n="detail_action_data">Daten herunterladen</span>
+      </button>
+    </div>
+    <div class="detail-chart">
+      <div class="detail-chart-title">BEVÖLKERUNG 2020–2026</div>
+      <canvas id="detail-chart-canvas"></canvas>
+    </div>
+  </aside>
+
+  </div><!-- /view-home -->
+
+  <!-- ============================================
+       VIEW: ALLTAG (Tankstellen / Lebensmittel / Wirtschaft + Citizen Science)
+       ============================================ -->
+  <div class="view" id="view-alltag" data-view="alltag">
+
+  <!-- ALLTAG SECTION (placed in main flow, not modal) -->
+  <section class="map-section" style="grid-template-columns: 1fr; padding-top: 0;">
+    <div class="map-container" style="padding: 24px 28px;">
+      <div class="section-major">
+        <h2 class="section-major-title"><span data-i18n="alltag_title">Wiesbaden Alltag</span></h2>
+        <p class="section-major-subtitle" data-i18n="alltag_subtitle">Daten, die deine Woche betreffen — Tankstellen, Supermarkt, Wirtschaft</p>
+      </div>
+
+      <div class="alltag-tabs">
+        <button class="alltag-tab active" data-tab="fuel"    data-i18n="alltag_tab_fuel">Tankstellen</button>
+        <button class="alltag-tab"        data-tab="grocery" data-i18n="alltag_tab_grocery">Lebensmittel</button>
+        <button class="alltag-tab"        data-tab="economy" data-i18n="alltag_tab_economy">Wirtschaft</button>
+      </div>
+
+      <div class="alltag-content active" id="alltag-fuel">
+        <!-- v2.7: live Tankerkönig MTS-K. Badge text + class are runtime-controlled
+             by app.js applyFuelLive()/refreshFuelLive(); fallback values shown here. -->
+        <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:14px;">
+          <span id="fuel-stand-badge" class="fuel-stand-badge fuel-stand-badge--snapshot">
+            <span data-icon="check" data-icon-size="12" aria-hidden="true"></span> <span data-i18n="fuel_live_badge">SNAPSHOT · TANKERKÖNIG MTS-K</span>
+          </span>
+          <span id="fuel-stand-note" style="font-size:11px; color: var(--text-tertiary);" data-i18n="fuel_live_note">Koordinaten, Marken & Preise: Bundeskartellamt MTS-K via Tankerkönig — CC BY 4.0. Cache 5 min.</span>
+        </div>
+
+        <!-- PLZ search bar -->
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:14px; padding:12px; background:var(--bg-secondary); border-radius:6px; border:1px solid var(--border);">
+          <span class="section-icon-inline" data-icon="map-pin" data-icon-size="18" aria-hidden="true"></span>
+          <input type="text" id="fuel-plz" maxlength="5" placeholder="65183" data-i18n-placeholder="fuel_plz_ph"
+                 style="width:90px; padding:6px 10px; background:var(--bg-primary); color:var(--text-primary); border:1px solid var(--border); border-radius:4px; font-family: var(--font-mono); font-size:13px;">
+          <button id="fuel-plz-btn" class="btn-primary" style="padding:6px 14px; font-size:12px;" data-i18n="fuel_plz_btn">Standort setzen</button>
+          <span id="fuel-plz-info" style="font-size:11px; color: var(--text-tertiary); margin-left:auto;"></span>
+        </div>
+
+        <!-- Top 3 (location-aware once PLZ set) -->
+        <div id="fuel-top3" class="grocery-stats" style="margin-bottom:14px;"></div>
+
+        <!-- Mini-map with price labels -->
+        <div style="display:flex; gap:14px; flex-wrap:wrap; margin-bottom:14px;">
+          <div id="fuel-minimap" style="flex:1 1 360px; height:340px; border-radius:6px; border:1px solid var(--border); background:var(--bg-secondary); position:relative;"></div>
+          <div id="fuel-detail" style="flex:0 0 240px; padding:14px; background:var(--bg-secondary); border-radius:6px; border:1px solid var(--border); font-size:12px;"></div>
+        </div>
+
+        <!-- Citizen CTA -->
+        <div id="fuel-cta" style="margin-bottom:14px; padding:14px; background:linear-gradient(135deg, rgba(27, 43, 76, 0.08), rgba(74,111,165,0.08)); border:1px dashed var(--accent); border-radius:6px;">
+          <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap;">
+            <span class="cta-icon-circle" data-icon="eye" data-icon-size="22" aria-hidden="true"></span>
+            <div style="flex:1; min-width:200px;">
+              <div style="font-weight:600; font-size:13px;" data-i18n="fuel_cta_title">Hast du heute einen anderen Preis gesehen?</div>
+              <div style="font-size:11px; color: var(--text-secondary); margin-top:2px;" data-i18n="fuel_cta_desc">Bürger als Sensoren — melde live, wir zeigen es anonym im Dashboard.</div>
+            </div>
+            <button id="fuel-cta-btn" class="btn-primary" style="padding:8px 16px; font-size:12px;" data-i18n="fuel_cta_btn">+ Preis melden</button>
+          </div>
+          <div id="fuel-citizen-list" style="margin-top:10px; font-size:11px; display:none;"></div>
+        </div>
+
+        <details style="margin-bottom:14px;">
+          <summary style="cursor:pointer; font-family: var(--font-mono); font-size:11px; letter-spacing:.08em; color: var(--text-secondary); padding:8px 0;">
+            <span id="fuel-table-toggle-label" data-i18n="fuel_table_toggle">▸ ALLE TANKSTELLEN (TABELLE)</span>
+          </summary>
+          <table class="fuel-table" id="fuel-table" style="margin-top:8px;"></table>
+        </details>
+
+        <p class="fuel-source-note" data-i18n="fuel_source">Koordinaten/Marken: OpenStreetMap (ODbL). Preise: Mock. Live-Quelle in Vorbereitung: Tankerkönig MTS-K (Markttransparenzstelle Kraftstoffe, Bundeskartellamt) · CC BY 4.0.</p>
+      </div>
+
+      <div class="alltag-content" id="alltag-grocery">
+        <p class="grocery-disclaimer" data-i18n="grocery_disclaimer">Crowdsourced von Wiesbadener Bürger:innen · Methode validiert: Weltbank/NCBI 2024 (Pearson r=0,94–0,96)</p>
+        <div class="grocery-stats" id="grocery-stats"></div>
+        <table class="grocery-table" id="grocery-table"></table>
+        <button class="grocery-join-btn" data-i18n="grocery_join">+ Bei der Wochenmessung mitmachen</button>
+      </div>
+
+      <div class="alltag-content" id="alltag-economy">
+        <div class="economy-grid" id="economy-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  </div><!-- /view-alltag (continues in Citizen Science below) -->
+
+  <!-- ============================================
+       VIEW: WOHNEN (Mietspiegel + Bodenrichtwert)
+       ============================================ -->
+  <div class="view" id="view-wohnen" data-view="wohnen">
+
+  <!-- WOHNUNGSMARKT SECTION (v2.1) -->
+  <section class="map-section" style="grid-template-columns: 1fr; padding-top: 0;">
+    <div class="map-container" style="padding: 24px 28px;">
+      <div class="section-major">
+        <h2 class="section-major-title"><span data-i18n="wm_title">Wohnungsmarkt</span></h2>
+        <p class="section-major-subtitle" data-i18n="wm_subtitle">Mietspiegel §558d (Bestand) vs. Angebotsmieten (Markt) — beide aus städtischen Quellen</p>
+      </div>
+
+      <!-- Headline KPIs: Bestand vs Angebot -->
+      <div class="grocery-stats" id="wm-stats"></div>
+
+      <div class="alltag-tabs">
+        <button class="alltag-tab active" data-wm-tab="trend"  data-i18n="wm_tab_trend">Angebotsmieten 2007–2024</button>
+        <button class="alltag-tab"        data-wm-tab="matrix" data-i18n="wm_tab_matrix">Mietspiegel 2025 Matrix</button>
+        <button class="alltag-tab"        data-wm-tab="gap"    data-i18n="wm_tab_gap">Angebot vs Bestand</button>
+        <button class="alltag-tab"        data-wm-tab="boden"  data-i18n="wm_tab_boden">Bodenrichtwert 2000–2024</button>
+      </div>
+
+      <!-- Trend tab -->
+      <div class="alltag-content active" id="wm-trend">
+        <div style="display:flex; gap:24px; align-items:flex-start; flex-wrap:wrap;">
+          <div style="flex:1 1 480px; min-height:280px;">
+            <canvas id="wm-trend-chart"></canvas>
+          </div>
+          <div style="flex:0 0 200px; font-size:12px; color: var(--text-secondary); line-height:1.6;">
+            <div style="font-family: var(--font-mono); font-size:10px; letter-spacing:.08em; color: var(--text-tertiary); margin-bottom:8px;" data-i18n="wm_trend_note">QUELLE</div>
+            <p data-i18n="wm_trend_source">Stadt Wiesbaden: „Angebotsmieten 2007 bis 2024" — Median €/m²/Monat. 6.000–9.000 Inserate/Jahr.</p>
+            <p style="margin-top:12px;" data-i18n="wm_trend_method">Methode: Median über alle Inserate auf städtisch ausgewerteten Plattformen. Asking-rents, nicht Bestandsmieten.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Matrix tab -->
+      <div class="alltag-content" id="wm-matrix">
+        <p class="grocery-disclaimer" data-i18n="wm_matrix_intro">Mittelwert €/m²/Monat (Nettokaltmiete). Quelle: Mietspiegel Wiesbaden 2025 — qualifizierter §558d-Mietspiegel, 14. Fortschreibung.</p>
+        <div style="display:flex; gap:16px; flex-wrap:wrap; margin: 12px 0 16px 0; font-size:12px;">
+          <label style="display:flex; align-items:center; gap:6px;">
+            <span data-i18n="wm_matrix_size" style="color: var(--text-secondary);">Größe:</span>
+            <select id="wm-matrix-size" style="padding:6px 8px; background:var(--bg-secondary); color:var(--text-primary); border:1px solid var(--border); border-radius:4px; font-family:inherit; font-size:12px;">
+              <option value="A">&lt;60 m²</option>
+              <option value="B" selected>60–100 m²</option>
+              <option value="C">≥100 m²</option>
+            </select>
+          </label>
+          <label style="display:flex; align-items:center; gap:6px;">
+            <span data-i18n="wm_matrix_aus" style="color: var(--text-secondary);">Ausstattung:</span>
+            <select id="wm-matrix-aus" style="padding:6px 8px; background:var(--bg-secondary); color:var(--text-primary); border:1px solid var(--border); border-radius:4px; font-family:inherit; font-size:12px;">
+              <option value="b" selected>mit Heizung, mit Bad</option>
+              <option value="c">mit besonderer Ausstattung</option>
+            </select>
+          </label>
+        </div>
+        <table class="grocery-table" id="wm-matrix-table"></table>
+      </div>
+
+      <!-- Gap tab -->
+      <div class="alltag-content" id="wm-gap">
+        <p class="grocery-disclaimer" data-i18n="wm_gap_intro">Was zeigt der Markt — und was sagt der gesetzliche Mietspiegel?</p>
+        <div class="economy-grid" id="wm-gap-grid"></div>
+        <p style="font-size:11px; color: var(--text-tertiary); margin-top:14px; line-height:1.6;" data-i18n="wm_gap_disclaimer">Wichtig: Angebots- ≠ Bestandsmieten. Plattformen wie ImmoScout24 zeigen Angebotsmieten (Inserate), die Mieterhöhungen folgen aber dem qualifizierten §558d-Mietspiegel der Stadt. Beide Werte sind notwendig — für unterschiedliche Fragen.</p>
+      </div>
+
+      <!-- Bodenrichtwert tab -->
+      <div class="alltag-content" id="wm-boden">
+        <p class="grocery-disclaimer" data-i18n="wm_boden_intro">Bodenrichtwert &amp; Immobilienpreise 2000–2024 — Quelle: Gutachterausschuss für Immobilienwerte Wiesbaden.</p>
+        <div class="grocery-stats" id="wm-boden-stats"></div>
+        <div style="display:flex; gap:24px; align-items:flex-start; flex-wrap:wrap; margin-top:14px;">
+          <div style="flex:1 1 480px; min-height:300px;">
+            <canvas id="wm-boden-chart"></canvas>
+          </div>
+          <div style="flex:0 0 220px; font-size:12px; color: var(--text-secondary); line-height:1.6;">
+            <div style="font-family: var(--font-mono); font-size:10px; letter-spacing:.08em; color: var(--text-tertiary); margin-bottom:8px;" data-i18n="wm_boden_note_label">25 JAHRE PREISTREND</div>
+            <p data-i18n="wm_boden_note">Wohnbauland (€/m²): Bodenrichtwert. Eigentumswohnungen, Neubau, Wiederverkauf: Durchschnittspreise €/m². Datenbasis: Gutachterausschuss-Auswertungen.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  </div><!-- /view-wohnen -->
+
+  <!-- ============================================
+       VIEW: MITMACHEN (Citizen Science + Phase E + Datenwunsch)
+       ============================================ -->
+  <div class="view" id="view-mitmachen" data-view="mitmachen">
+
+  <!-- Mitmachen intro hero -->
+  <section class="map-section" style="grid-template-columns: 1fr; padding-top: 24px;">
+    <div class="map-container" style="padding: 28px 28px 8px 28px;">
+      <div class="section-major">
+        <h2 class="section-major-title"><span data-i18n="mm_title">Mitmachen — Wiesbaden gestalten</span></h2>
+        <p class="section-major-subtitle" data-i18n="mm_subtitle">6 konkrete Wege, wie deine Beobachtung in städtische Daten und Entscheidungen einfließt.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Phase E: Mängelmelder card (real Hesse-wide reporting) -->
+  <section class="map-section" style="grid-template-columns: 1fr; padding-top: 0;">
+    <div class="map-container" style="padding: 0 28px 24px 28px;">
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:16px;">
+
+        <!-- Card 1: Mängel melden -->
+        <div class="panel mm-card" role="region" aria-labelledby="mm-card-melden-title">
+          <div class="mm-card-icon" data-icon="clipboard-edit" data-icon-size="22" aria-hidden="true"></div>
+          <h3 id="mm-card-melden-title" class="mm-card-title" data-i18n="mm_melden_title">Mängel melden</h3>
+          <p class="mm-card-desc" data-i18n="mm_melden_desc">Schlagloch, defekte Beleuchtung, illegale Müllablagerung — direkt an die zuständige Stelle. Hessen-weiter Mängelmelder oder per E-Mail an die Stadtverwaltung.</p>
+          <button class="btn-primary" id="mm-melden-btn" style="width:100%; padding:10px;" data-i18n="mm_melden_btn">+ Hinweis senden</button>
+          <div id="mm-melden-history" style="margin-top:12px; font-size:11px;"></div>
+        </div>
+
+        <!-- Card 2: Datenwunsch -->
+        <div class="panel mm-card" role="region" aria-labelledby="mm-card-data-title">
+          <div class="mm-card-icon" data-icon="chart-bar" data-icon-size="22" aria-hidden="true"></div>
+          <h3 id="mm-card-data-title" class="mm-card-title" data-i18n="mm_data_title">Datenwunsch äußern</h3>
+          <p class="mm-card-desc" data-i18n="mm_data_desc">Welche städtischen Daten fehlen dir? Stimme ab — die Top 3 gehen ans Open-Data-Team.</p>
+          <button class="btn-primary" id="mm-data-btn" style="width:100%; padding:10px;" data-i18n="mm_data_btn">Vorschläge ansehen</button>
+        </div>
+
+        <!-- Card 3: Tankstellen-Preise (link to Alltag) -->
+        <div class="panel mm-card" role="region" aria-labelledby="mm-card-fuel-title">
+          <div class="mm-card-icon" data-icon="fuel" data-icon-size="22" aria-hidden="true"></div>
+          <h3 id="mm-card-fuel-title" class="mm-card-title" data-i18n="mm_fuel_title">Spritpreis melden</h3>
+          <p class="mm-card-desc" data-i18n="mm_fuel_desc">Andere Preise gesehen als im Dashboard? Anonym melden, lokal gespeichert.</p>
+          <button class="btn-secondary" data-mm-goto="alltag" style="width:100%; padding:10px;" data-i18n="mm_fuel_btn">Zu Tankstellen wechseln</button>
+        </div>
+
+        <!-- Card 4: Citizen Science (existing block link) -->
+        <div class="panel mm-card" role="region" aria-labelledby="mm-card-cs-title">
+          <div class="mm-card-icon" data-icon="microscope" data-icon-size="22" aria-hidden="true"></div>
+          <h3 id="mm-card-cs-title" class="mm-card-title" data-i18n="mm_cs_title">Citizen Science</h3>
+          <p class="mm-card-desc" data-i18n="mm_cs_desc">3 laufende Bürger-Messprojekte. CurieuzeNeuzen-Vorbild, EU Citizen Science Prize 2023.</p>
+          <a href="#cs-projects-grid" class="btn-secondary" style="display:block; text-align:center; width:100%; padding:10px; text-decoration:none;" data-i18n="mm_cs_btn">Zu den Projekten</a>
+        </div>
+
+      </div>
+
+      <!-- Datenwunsch panel (expanded inline) -->
+      <div id="mm-data-panel" style="margin-top:18px; display:none; padding:20px; background:var(--bg-secondary); border-radius:6px; border:1px solid var(--border);" role="region" aria-labelledby="mm-data-heading">
+        <h3 id="mm-data-heading" style="font-size:15px; margin-bottom:6px;" data-i18n="mm_data_heading">Welche Daten fehlen dir?</h3>
+        <p style="font-size:11px; color: var(--text-tertiary); margin-bottom:14px;" data-i18n="mm_data_intro">Klicke ↑/↓ um zu unterstützen. Die Top 3 schicken wir ans Open-Data-Team. (Lokal gespeichert, anonym.)</p>
+        <div id="mm-data-list" role="list"></div>
+
+        <!-- Send CTA: bundle the user's votes into a mailto to the open-data team -->
+        <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border); display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+          <div style="flex:1; min-width:220px; font-size:12px; color: var(--text-secondary); line-height:1.5;">
+            <strong data-i18n="mm_data_send_label">Bereit, deine Stimmen abzuschicken?</strong>
+            <span data-i18n="mm_data_send_desc"> — Wir bündeln deine Top-Wünsche in eine E-Mail an das Open-Data-Team der Stadt.</span>
+          </div>
+          <button id="mm-data-send-btn" class="btn-primary btn-with-icon" style="padding:10px 18px; font-size:12px;"><span data-icon="mail" data-icon-size="14" aria-hidden="true"></span><span data-i18n="mm_data_send_btn">An opendata@wiesbaden.de senden</span></button>
+        </div>
+        <p style="font-size:10px; color: var(--text-tertiary); margin-top:12px;" data-i18n="mm_data_note">Nur Vorschläge zu Datensätzen, die heute nicht im Katalog sind.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CITIZEN SCIENCE SECTION (now inside view-mitmachen) -->
+  <section class="map-section" style="grid-template-columns: 1fr; padding-top: 0;">
+    <div class="map-container" style="padding: 24px 28px;">
+      <div class="section-major">
+        <h2 class="section-major-title"><span data-i18n="cs_title">Citizen Science Wiesbaden</span></h2>
+        <p class="section-major-subtitle" data-i18n="cs_subtitle">Bürger:innen messen, melden, gestalten mit</p>
+      </div>
+
+      <div class="cs-inspiration-box">
+        <div class="cs-inspiration-label" data-i18n="cs_inspiration">Vorbild: 20.000 Bürger:innen, eine Politikänderung</div>
+        <h3 class="cs-inspiration-title">CurieuzeNeuzen Vlaanderen 2018 · EU Citizen Science Prize 2023</h3>
+        <p class="cs-inspiration-desc" data-i18n="cs_inspiration_desc">CurieuzeNeuzen Vlaanderen 2018 zeigte: Citizen Science ändert messbar Verhalten und Stadtpolitik. Wiesbaden kann der erste deutsche Anwendungsfall werden.</p>
+      </div>
+
+      <div class="cs-projects-grid" id="cs-projects-grid"></div>
+    </div>
+  </section>
+
+  </div><!-- /view-mitmachen -->
+
+  <!-- ============================================
+       VIEW: DEMOKRATIE (Wahlen + AI Register)
+       ============================================ -->
+  <div class="view" id="view-demokratie" data-view="demokratie">
+
+    <section class="map-section" style="grid-template-columns: 1fr; padding-top: 24px;">
+      <div class="map-container" style="padding: 28px;">
+        <div class="section-major">
+          <h2 class="section-major-title"><span data-i18n="dem_title">Demokratie & Beteiligung</span></h2>
+          <p class="section-major-subtitle" data-i18n="dem_subtitle">Kommunalwahl 2026 vs 2021 — wer geht in welchem Ortsbezirk wählen, und wie hat sich das verändert?</p>
+        </div>
+
+        <!-- Headline KPIs -->
+        <div class="grocery-stats" id="dem-stats" style="margin-top:14px;"></div>
+
+        <!-- Tabs: Karte / Vergleich / KI-Register -->
+        <div class="alltag-tabs" style="margin-top:18px;">
+          <button class="alltag-tab active" data-dem-tab="map" data-i18n="dem_tab_map">Wahlbeteiligung Karte</button>
+          <button class="alltag-tab"        data-dem-tab="compare" data-i18n="dem_tab_compare">2026 vs 2021</button>
+          <button class="alltag-tab"        data-dem-tab="ai" data-i18n="dem_tab_ai">KI-Register</button>
+        </div>
+
+        <!-- Map tab -->
+        <div class="alltag-content active" id="dem-map">
+          <div style="display:flex; gap:16px; flex-wrap:wrap; margin-top:14px;">
+            <div id="dem-minimap" style="flex:1 1 480px; height:420px; border-radius:6px; border:1px solid var(--border); background:var(--bg-secondary);"></div>
+            <div style="flex:0 0 260px; padding:14px; background:var(--bg-secondary); border-radius:6px; border:1px solid var(--border); font-size:12px;">
+              <div style="font-family: var(--font-mono); font-size:10px; letter-spacing:.08em; color: var(--text-tertiary); margin-bottom:8px;" data-i18n="dem_legend_label">FARBSKALA · WAHLBETEILIGUNG 2026</div>
+              <div id="dem-legend" style="display:flex; gap:2px; height:14px; margin-bottom:6px;"></div>
+              <div style="display:flex; justify-content:space-between; font-family: var(--font-mono); font-size:10px; color: var(--text-tertiary);">
+                <span id="dem-legend-min">30%</span><span id="dem-legend-max">75%</span>
+              </div>
+              <p style="margin-top:14px; line-height:1.6;" data-i18n="dem_legend_note">Hover/Click einen Ortsbezirk für Details. Heßloch, Igstadt, Frauenstein zeigen die höchste Beteiligung — historisch wohlhabende, kleine Außenortsbezirke.</p>
+            </div>
+          </div>
+          <div id="dem-detail" style="margin-top:14px; padding:14px; background:var(--bg-secondary); border-radius:6px; border:1px solid var(--border); font-size:12px; min-height:60px;"></div>
+        </div>
+
+        <!-- Compare tab -->
+        <div class="alltag-content" id="dem-compare">
+          <p class="grocery-disclaimer" data-i18n="dem_compare_intro">Wahlbeteiligung Ortsbeiratswahlen — alle 27 Ortsbezirke, 2026 gegenüber 2021. Briefwahl-Anteil rechts.</p>
+          <table class="grocery-table" id="dem-compare-table" style="margin-top:12px;"></table>
+        </div>
+
+        <!-- AI Register tab -->
+        <div class="alltag-content" id="dem-ai">
+          <p class="grocery-disclaimer" data-i18n="dem_ai_intro">Welche Algorithmen setzt die Stadt ein? Modell: Helsinki AI Register + Berlin Verwaltungsregister. Bürger können Feedback geben.</p>
+          <table class="ai-register-table" id="dem-ai-table" style="margin-top:12px;"></table>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /view-demokratie -->
+
+  <!-- ============================================
+       VIEW: DATEN (Datenkatalog + Quellen-Transparenz)
+       ============================================ -->
+  <div class="view" id="view-daten" data-view="daten">
+
+    <!-- v2.8 Living Mode — "Neu im Katalog" banner. Hidden until fetchNeuImKatalog
+         resolves; fetched once on first daten-view activation. -->
+    <section id="neu-im-katalog" class="neu-im-katalog" style="display:none;" aria-live="polite"></section>
+
+    <section class="map-section" style="grid-template-columns: 1fr; padding-top: 24px;">
+      <div class="map-container" style="padding: 28px;">
+        <div class="section-major">
+          <h2 class="section-major-title"><span data-i18n="dk_title">Datenkatalog & Transparenz</span></h2>
+          <p class="section-major-subtitle" data-i18n="dk_subtitle">Jede Zahl im Dashboard hat eine Quelle. Hier siehst du alle: live oder mock, Lizenz, Aktualisierungsfrequenz.</p>
+        </div>
+
+        <div class="grocery-stats" id="dk-summary" style="margin-top:14px;"></div>
+
+        <table class="grocery-table" id="dk-table" style="margin-top:18px;"></table>
+
+        <p style="font-size:11px; color: var(--text-tertiary); margin-top:14px; line-height:1.6;" data-i18n="dk_footer">Alle Datensätze stammen von <a href="https://opendata.cloud.wiesbaden.de" target="_blank" rel="noopener">opendata.cloud.wiesbaden.de</a>, OpenStreetMap (ODbL) oder dem Bundeskartellamt MTS-K. Keine personenbezogenen Daten — DSGVO-konform.</p>
+      </div>
+    </section>
+
+    <!-- v2.5 — Datenkatalog Browser (232 Piveau-API datasets) -->
+    <section class="map-section" style="grid-template-columns: 1fr; padding-top: 0;" id="daten-catalog">
+      <div class="map-container" style="padding: 28px;">
+        <div class="section-major">
+          <h2 class="section-major-title"><span class="section-icon-inline" data-icon="database" aria-hidden="true"></span><span data-i18n="cat_title">Datenkatalog Browser</span></h2>
+          <p class="section-major-subtitle" data-i18n="cat_subtitle">Alle 232 öffentlichen Datensätze von opendata.cloud.wiesbaden.de — durchsuchen, filtern, direkt zur Quelle.</p>
+        </div>
+
+        <!-- Filters -->
+        <div class="catalog-filters" role="search" aria-label="Datenkatalog filter">
+          <div class="catalog-filter-row">
+            <label for="cat-search" class="catalog-filter-label" data-i18n="cat_filter_search">Suche</label>
+            <input id="cat-search" type="search" placeholder="Bevölkerung, Wahl, Verkehr…" data-i18n-placeholder="cat_search_ph" autocomplete="off" />
+            <span id="cat-result-count" class="catalog-result-count" aria-live="polite"></span>
+          </div>
+
+          <div class="catalog-filter-row">
+            <span class="catalog-filter-label" data-i18n="cat_filter_themes">Themen</span>
+            <div id="cat-theme-chips" class="catalog-chip-group" role="group" aria-label="Themen-Filter"></div>
+          </div>
+
+          <div class="catalog-filter-row">
+            <span class="catalog-filter-label" data-i18n="cat_filter_formats">Formate</span>
+            <div id="cat-format-chips" class="catalog-chip-group" role="group" aria-label="Format-Filter"></div>
+            <label for="cat-sort" class="catalog-filter-label catalog-sort-label" data-i18n="cat_filter_sort">Sortierung</label>
+            <select id="cat-sort">
+              <option value="modified" data-i18n="cat_sort_modified">Neueste zuerst</option>
+              <option value="title" data-i18n="cat_sort_title">Alphabetisch</option>
+            </select>
+            <button type="button" id="cat-reset" class="catalog-reset-btn" data-i18n="cat_reset">Filter zurücksetzen</button>
+          </div>
+        </div>
+
+        <!-- Catalog grid -->
+        <div id="cat-grid" class="catalog-grid" aria-live="polite"></div>
+        <div id="cat-empty" class="catalog-empty" hidden>
+          <p data-i18n="cat_no_results">Keine Datensätze gefunden.</p>
+          <button type="button" id="cat-empty-cta" class="btn-primary" data-i18n="cat_empty_cta">→ Als Datenwunsch eintragen</button>
+        </div>
+        <div class="catalog-pagination">
+          <button type="button" id="cat-show-more" class="catalog-pagination-btn" data-i18n="cat_show_more">Weitere 50 anzeigen</button>
+          <span id="cat-pagination-info" class="catalog-pagination-info"></span>
+        </div>
+
+        <!-- Search-stat block (정교화 2): top queries last 30 days -->
+        <div id="cat-stats" class="catalog-stats" hidden>
+          <div class="catalog-stats-label" data-i18n="cat_stats_label">TOP-SUCHBEGRIFFE (30 TAGE)</div>
+          <div id="cat-stats-list" class="catalog-stats-list"></div>
+          <div class="catalog-stats-note" data-i18n="cat_stats_note">Anonym, lokal in Ihrem Browser. Aggregat zeigt, welche Daten Bürger:innen suchen — Signal an das Open-Data-Team.</div>
+        </div>
+
+        <!-- v2.8 — Atom feed (RSS) link. Audit §11.2 — citizens can subscribe
+             to new datasets in their feed reader; rare among DACH city portals. -->
+        <a class="atom-feed-link"
+           href="https://opendata.cloud.wiesbaden.de/api/hub/search/de/feeds/datasets.atom?q=wiesbaden"
+           target="_blank" rel="noopener"
+           title="Atom-Feed der Stadt Wiesbaden">
+          <strong data-i18n="atom_feed_label">🔔 Neue Datensätze als RSS abonnieren</strong>
+          <span class="atom-feed-hint" data-i18n="atom_feed_hint">27 EU-Sprachen · Atom-Feed der Stadt Wiesbaden</span>
+        </a>
+      </div>
+    </section>
+
+  </div><!-- /view-daten -->
+
+  <!-- =======================================================
+       MODALS — kept OUTSIDE all view containers so they stay
+       reachable regardless of which view is currently active.
+       ======================================================= -->
+
+  <!-- MODAL: Hinweis senden (v2.1 — Mängelmelder deep link + mailto fallback) -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="hinweis-modal-title">
+    <div class="modal" style="max-width:560px;">
+      <h3 id="hinweis-modal-title" data-i18n="modal_title">Hinweis senden</h3>
+      <p class="modal-sub" data-i18n="modal_subtitle">Helfen Sie uns, die Datenqualität zu verbessern</p>
+      <form id="hinweis-form" novalidate>
+        <div class="form-group">
+          <label for="hinweis-cat" data-i18n="modal_type">Art des Hinweises</label>
+          <select id="hinweis-cat" required aria-required="true">
+            <option value="schlagloch" data-i18n="modal_type_pothole">Schlagloch</option>
+            <option value="beleuchtung" data-i18n="modal_type_light">Beleuchtung defekt</option>
+            <option value="muell" data-i18n="modal_type_trash">Müll / illegale Ablagerung</option>
+            <option value="vandalismus" data-i18n="modal_type_vandal">Vandalismus</option>
+            <option value="grunflache" data-i18n="modal_type_green">Grünfläche / Baum</option>
+            <option value="radweg" data-i18n="modal_type_bike">Radinfrastruktur</option>
+            <option value="data" data-i18n="modal_type_data">Datensatz unklar</option>
+            <option value="sonstiges" data-i18n="modal_type_other">Sonstiges</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="hinweis-ort" data-i18n="modal_location">Ort / Adresse / Ortsbezirk</label>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <input id="hinweis-ort" type="text" placeholder="z. B. Wilhelmstr. 1, 65183 Wiesbaden" style="flex:1;">
+            <button type="button" id="hinweis-geo" class="btn-secondary btn-with-icon" style="padding:8px 12px; white-space:nowrap; font-size:12px;" aria-label="GPS-Standort verwenden">
+              <span data-icon="crosshair" data-icon-size="14" aria-hidden="true"></span><span data-i18n="modal_use_gps">GPS</span>
+            </button>
+          </div>
+          <span id="hinweis-geo-info" style="display:block; font-size:11px; color: var(--text-tertiary); margin-top:4px;"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="hinweis-desc" data-i18n="modal_description">Beschreibung</label>
+          <textarea id="hinweis-desc" rows="3" placeholder="Was hast du wo gesehen?"></textarea>
+        </div>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="anon" checked>
+          <label for="anon" data-i18n="modal_anonymous">Anonym (keine personenbezogenen Daten gespeichert)</label>
+        </div>
+
+        <div style="margin-top:14px; padding:12px; background:rgba(74,111,165,0.08); border-left:3px solid var(--accent-cool, #4A6FA5); border-radius:4px; font-size:11px; color: var(--text-secondary); line-height:1.5;">
+          <div data-i18n="modal_route_intro" style="margin-bottom:8px;">Wir können deinen Hinweis auf zwei Wegen weiterleiten:</div>
+          <div style="margin-bottom:6px;">
+            <strong data-i18n="modal_route_1">1. Mängelmelder Hessen</strong>
+            <span data-i18n="modal_route_1_desc">— offizielles, hessenweites System (sicherheitsportal.hessen.de). Empfohlen.</span>
+          </div>
+          <div>
+            <strong data-i18n="modal_route_2">2. E-Mail an die Stadtverwaltung</strong>
+            <span data-i18n="modal_route_2_desc">— öffnet dein Mail-Programm mit vorausgefülltem Text. Fallback ohne Account.</span>
+          </div>
+        </div>
+
+        <div class="modal-buttons" style="margin-top:14px; flex-wrap:wrap;">
+          <button type="button" class="btn-secondary" id="btn-cancel" data-i18n="modal_cancel">Abbrechen</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-secondary btn-with-icon" id="btn-mailto"><span data-icon="mail" data-icon-size="14" aria-hidden="true"></span><span data-i18n="modal_send_mail">Per E-Mail</span></button>
+            <button type="submit" class="btn-primary" id="btn-modal-send" data-i18n="modal_send_official">→ An Mängelmelder Hessen</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Citizen fuel-price report -->
+  <div class="modal-backdrop" id="fuel-report-modal" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width:480px;">
+      <h3 data-i18n="fuel_modal_title">Preis melden</h3>
+      <p class="modal-sub" data-i18n="fuel_modal_subtitle">Anonym, DSGVO-konform, lokal gespeichert (kein Server, kein Tracking).</p>
+      <form id="fuel-report-form">
+        <div class="form-group">
+          <label data-i18n="fuel_modal_station">Welche Tankstelle?</label>
+          <select id="fuel-report-station" required></select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="fuel_modal_fuel">Spritsorte</label>
+          <select id="fuel-report-fuel">
+            <option value="e10">Super E10</option>
+            <option value="diesel">Diesel</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="fuel_modal_price">Preis (€/Liter)</label>
+          <input type="number" id="fuel-report-price" step="0.001" min="0.5" max="5" placeholder="1.659" required>
+        </div>
+        <div class="modal-buttons">
+          <button type="button" class="btn-secondary" id="fuel-report-cancel" data-i18n="modal_cancel">Abbrechen</button>
+          <button type="submit" class="btn-primary" data-i18n="fuel_modal_send">Senden</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: KPI Curator -->
+  <div class="modal-backdrop" id="curator-modal">
+    <div class="modal" style="max-width: 540px;">
+      <h3 data-i18n="curator_title">Wähle deine KPIs</h3>
+      <p class="modal-sub" data-i18n="curator_subtitle">Stell dir das Lagebild so zusammen, wie es zu deinem Alltag passt</p>
+      <div class="curator-grid" id="curator-grid"></div>
+      <p class="curator-min-warning" id="curator-warning" data-i18n="curator_min">Mindestens 3 KPIs auswählen</p>
+      <div class="curator-actions">
+        <button class="btn-secondary" id="curator-reset" data-i18n="curator_reset">Standard wiederherstellen</button>
+        <div>
+          <button class="btn-secondary" id="curator-cancel" data-i18n="modal_cancel">Abbrechen</button>
+          <button class="btn-primary" id="curator-save" data-i18n="curator_save">Speichern</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- v2.8 — MODAL: First-time-visitor Onboarding (audit §6.1 → 친숙해지는 3-step).
+       Auto-opens once when localStorage 'wiesbaden_lagebild_seen_onboarding' is unset;
+       user can re-open via footer "ⓘ Wie funktioniert das?" link. -->
+  <div class="modal-backdrop" id="onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="onb-title">
+    <div class="modal" style="max-width: 600px;">
+      <h3 id="onb-title" data-i18n="onb_title">Willkommen beim Wiesbaden-Lagebild</h3>
+      <p class="modal-sub" data-i18n="onb_subtitle">In 30 Sekunden zeigen wir Ihnen, wie Sie das Beste herausholen.</p>
+
+      <ol class="onboarding-steps">
+        <li>
+          <strong data-i18n="onb_step1_h">1. Daten zu Ihrem Ortsbezirk</strong>
+          <p data-i18n="onb_step1_b">Wählen Sie oben „Mein Ortsbezirk" aus. KPIs, Stories und Aktionsempfehlungen werden auf Ihren Bezirk gefiltert.</p>
+        </li>
+        <li>
+          <strong data-i18n="onb_step2_h">2. Konkrete Aktion in jedem Bezirk</strong>
+          <p data-i18n="onb_step2_b">Klicken Sie auf der Karte auf einen Bezirk. Die Aktions-Box zeigt 1–3 passende CTAs (Kita-Vormerkung, Briefwahl, WBS-Antrag …).</p>
+        </li>
+        <li>
+          <strong data-i18n="onb_step3_h">3. Sprache + LS-Modus</strong>
+          <p data-i18n="onb_step3_b">Oben rechts: 5 Sprachen + Leichte Sprache (LS). Alle Daten in Ihrer Sprache.</p>
+        </li>
+      </ol>
+
+      <p class="onboarding-citizen-cta" data-i18n="onb_citizen">Fehlt etwas? Senden Sie einen Hinweis oder einen Datenwunsch im Tab „Mitmachen" — alles anonym, DSGVO-konform.</p>
+
+      <div class="modal-buttons" style="margin-top:16px;">
+        <button type="button" class="btn-primary" id="onb-close" data-i18n="onb_start">Loslegen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: AI Register -->
+  <div class="modal-backdrop" id="ai-modal">
+    <div class="modal" style="max-width: 720px;">
+      <h3 data-i18n="ai_title">AI-Register Wiesbaden</h3>
+      <p class="modal-sub" data-i18n="ai_subtitle">Jeder Algorithmus, den die Stadt einsetzt — in einfacher Sprache. Modell: Helsinki AI Register.</p>
+      <table class="ai-register-table" id="ai-register-table"></table>
+      <div class="modal-buttons" style="margin-top:16px;">
+        <button type="button" class="btn-primary" onclick="document.getElementById('ai-modal').classList.remove('active')" data-i18n="modal_cancel">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Meta Usage -->
+  <div class="modal-backdrop" id="meta-modal">
+    <div class="modal" style="max-width: 640px;">
+      <h3 data-i18n="meta_title">Welche Panels werden am meisten genutzt?</h3>
+      <p class="modal-sub" data-i18n="meta_subtitle">Transparenz wie auf daten.berlin.de — wir messen, was wirklich relevant ist</p>
+      <div class="meta-total" id="meta-total"></div>
+      <div class="meta-bars" id="meta-bars"></div>
+      <div class="modal-buttons" style="margin-top:16px;">
+        <button type="button" class="btn-primary" onclick="document.getElementById('meta-modal').classList.remove('active')" data-i18n="modal_cancel">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Kita-Versorgung — citizen-facing details when KPI is clicked -->
+  <div class="modal-backdrop" id="kita-modal">
+    <div class="modal" style="max-width: 880px;">
+      <h3 data-i18n="kita_modal_title">Kita-Versorgung 2024/25 · Alle 26 Ortsbezirke</h3>
+      <p class="modal-sub" data-i18n="kita_modal_sub">Quelle: „Tagesbetreuung für Kinder 2024/25“ · Amt für Soziale Arbeit · Stand 09/2025</p>
+
+      <div class="kita-summary" id="kita-summary"></div>
+
+      <div class="kita-tabs">
+        <button class="kita-tab active" data-kita-band="u3" data-i18n="kita_modal_u3">Krippe (0–3 Jahre)</button>
+        <button class="kita-tab" data-kita-band="elem" data-i18n="kita_modal_elem">Kindergarten (3–6 Jahre)</button>
+      </div>
+
+      <div class="kita-table-wrap">
+        <table class="kita-table" id="kita-table">
+          <thead>
+            <tr>
+              <th data-i18n="kita_col_district">Ortsbezirk</th>
+              <th data-i18n="kita_col_quote" class="num">Quote</th>
+              <th data-i18n="kita_col_bilanz" class="num">Bilanz</th>
+              <th data-i18n="kita_col_delta" class="num">Δ ggü. Vorjahr</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <p class="kita-legend" data-i18n="kita_legend">
+        Quote = Plätze ÷ Basiszahl Kinder · 100% = bedarfsdeckend.
+      </p>
+
+      <div class="kita-actions">
+        <a class="kita-action-btn btn-with-icon" href="https://wikita.wiesbaden.de/" target="_blank" rel="noopener">
+          <span data-icon="edit" data-icon-size="14" aria-hidden="true"></span><span data-i18n="kita_action_register">Kind vormerken (WiKITA)</span>
+        </a>
+        <a class="kita-action-btn btn-with-icon" href="https://www.wiesbaden.de/medien/downloads/leben-in-wiesbaden/amt-51.1/Bericht-Tagesbetreuung-fuer-Kinder-2024_25_final.pdf" target="_blank" rel="noopener">
+          <span data-icon="file-text" data-icon-size="14" aria-hidden="true"></span><span data-i18n="kita_action_source">Originalbericht (PDF)</span>
+        </a>
+        <a class="kita-action-btn btn-with-icon" href="https://opendata.cloud.wiesbaden.de/" target="_blank" rel="noopener">
+          <span data-icon="unlock" data-icon-size="14" aria-hidden="true"></span><span data-i18n="kita_action_open_data">Open Data Wiesbaden</span>
+        </a>
+      </div>
+
+      <div class="modal-buttons" style="margin-top:16px;">
+        <button type="button" class="btn-primary" onclick="document.getElementById('kita-modal').classList.remove('active')" data-i18n="modal_cancel">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Daten-Story (v2.3) — opens when a story card on the right column is clicked -->
+  <div class="modal-backdrop" id="story-modal" role="dialog" aria-modal="true" aria-labelledby="story-modal-title">
+    <div class="modal story-modal">
+      <button type="button" class="story-modal-close" onclick="closeStoryModal()" aria-label="Close">×</button>
+      <div class="story-modal-eyebrow"><span id="story-modal-num">01</span> · <span data-i18n="stories_title">Daten-Stories</span></div>
+      <h3 id="story-modal-title"></h3>
+      <div class="story-modal-section">
+        <div class="story-modal-section-label" data-i18n="story_finding_label">BEFUND</div>
+        <p id="story-modal-finding" class="story-modal-finding"></p>
+      </div>
+      <div class="story-modal-section">
+        <div class="story-modal-section-label" data-i18n="story_facts_label">EINORDNUNG</div>
+        <div id="story-modal-facts" class="story-modal-facts"></div>
+      </div>
+      <div class="story-modal-section">
+        <div class="story-modal-section-label" data-i18n="story_chart_label">DATEN</div>
+        <div class="story-modal-chart-wrap"><canvas id="story-modal-chart"></canvas></div>
+      </div>
+      <div class="story-modal-source">
+        <div class="story-modal-source-label"><span data-i18n="story_source_label">Datenquelle</span></div>
+        <div class="story-modal-source-value" id="story-modal-source-text"></div>
+        <a id="story-modal-source-link" href="#" target="_blank" rel="noopener" class="story-modal-source-link" data-i18n="story_modal_view_source">Auf opendata.cloud.wiesbaden.de öffnen ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: KPI Detail (v2.4) — opens when a clickable KPI card is clicked -->
+  <div class="modal-backdrop" id="kpi-detail-modal" role="dialog" aria-modal="true" aria-labelledby="kpi-detail-title">
+    <div class="modal kpi-detail-modal">
+      <button type="button" class="story-modal-close" onclick="closeKpiDetail()" aria-label="Close">×</button>
+      <div class="kpi-detail-eyebrow">
+        <span class="kpi-detail-icon" id="kpi-detail-icon" data-icon="wind" data-icon-size="22" aria-hidden="true"></span>
+        <span class="kpi-detail-eyebrow-text" data-i18n="kpi_detail_eyebrow">LIVE-INDIKATOR · STADT WIESBADEN</span>
+      </div>
+      <h3 id="kpi-detail-title"></h3>
+      <div class="story-modal-section">
+        <div class="story-modal-section-label" data-i18n="story_finding_label">BEFUND</div>
+        <p id="kpi-detail-finding" class="story-modal-finding"></p>
+      </div>
+      <div class="story-modal-section">
+        <div class="story-modal-section-label" data-i18n="story_facts_label">EINORDNUNG</div>
+        <div id="kpi-detail-facts" class="story-modal-facts"></div>
+      </div>
+      <div class="story-modal-section" id="kpi-detail-chart-section">
+        <div class="story-modal-section-label" data-i18n="story_chart_label">DATEN</div>
+        <div class="story-modal-chart-wrap"><canvas id="kpi-detail-chart"></canvas></div>
+      </div>
+      <div class="kpi-detail-action" id="kpi-detail-action" style="display:none;">
+        <button type="button" class="btn-primary" id="kpi-detail-action-btn"></button>
+      </div>
+      <div class="story-modal-source">
+        <div class="story-modal-source-label"><span data-i18n="story_source_label">Datenquelle</span></div>
+        <div class="story-modal-source-value" id="kpi-detail-source-text"></div>
+        <a id="kpi-detail-source-link" href="#" target="_blank" rel="noopener" class="story-modal-source-link" data-i18n="story_modal_view_source">Auf opendata.cloud.wiesbaden.de öffnen ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================
+       v2.5 — DATENASSISTENT (Floating BM25 search)
+       Helsinki AI Register-style Algorithmus-Karte
+       ======================================================= -->
+  <button id="assist-btn" class="assist-btn" type="button"
+          aria-label="Datenassistent öffnen" data-i18n-aria="assist_btn_label">
+    <span data-icon="search" data-icon-size="18" aria-hidden="true"></span>
+    <span class="assist-btn-label" data-i18n="assist_btn_label">Datenassistent</span>
+  </button>
+
+  <aside id="assist-drawer" class="assist-drawer" role="dialog" aria-modal="true"
+         aria-labelledby="assist-drawer-title" aria-hidden="true">
+    <div class="assist-drawer-inner">
+      <header class="assist-drawer-header">
+        <h2 id="assist-drawer-title" class="assist-drawer-title" data-i18n="assist_drawer_title">
+          Datenassistent
+        </h2>
+        <button id="assist-info-toggle" type="button" class="assist-info-btn"
+                aria-label="Algorithmus-Karte anzeigen" data-i18n-aria="assist_info_aria">
+          ⓘ <span data-i18n="assist_info_short">Wie funktioniert das?</span>
+        </button>
+        <button id="assist-close" type="button" class="assist-close-btn"
+                aria-label="Schließen" data-i18n-aria="assist_close_aria"><span data-icon="x" data-icon-size="14" aria-hidden="true"></span></button>
+      </header>
+
+      <div class="assist-search-row">
+        <input id="assist-input" type="search"
+               placeholder="Was suchen Sie? z. B. „Wahlbeteiligung 2026"
+               data-i18n-placeholder="assist_input_ph"
+               aria-label="Frage zum Datenkatalog"
+               data-i18n-aria="assist_input_aria"
+               autocomplete="off" />
+        <button id="assist-submit" type="button" class="assist-submit-btn"
+                aria-label="Suchen" data-i18n-aria="assist_submit_aria">→</button>
+      </div>
+
+      <div id="assist-results" class="assist-results" aria-live="polite"></div>
+
+      <!-- Algorithmus-Karte (Helsinki AI Register pattern) -->
+      <section id="assist-algorithm-card" class="algorithm-card" hidden
+               aria-labelledby="algorithm-card-title">
+        <h3 id="algorithm-card-title" class="algorithm-card-title">
+          <span class="section-icon-inline" data-icon="ruler" aria-hidden="true"></span><span data-i18n="algorithm_card_title">Algorithmus-Karte</span>
+        </h3>
+        <dl class="algorithm-card-list">
+          <dt data-i18n="algorithm_card_method_label">Methode</dt>
+          <dd data-i18n="algorithm_card_method">BM25-Score (Fuse.js) über Titel, Beschreibung, Themen-Tags. Threshold 0.3 (fuzzy).</dd>
+
+          <dt data-i18n="algorithm_card_no_llm_label">Keine KI / kein LLM</dt>
+          <dd data-i18n="algorithm_card_no_llm">Deterministisch und reproduzierbar. Keine Halluzination, keine Trainingsdaten, keine Personalisierung. Audit-fähig.</dd>
+
+          <dt data-i18n="algorithm_card_data_label">Datenbasis</dt>
+          <dd data-i18n="algorithm_card_data">Piveau-API von opendata.cloud.wiesbaden.de · 232 Datensätze · Lokal-Cache vom 04.05.2026.</dd>
+
+          <dt data-i18n="algorithm_card_privacy_label">Privacy</dt>
+          <dd data-i18n="algorithm_card_privacy">Suche läuft komplett lokal in Ihrem Browser. Keine Server, keine Cookies, keine externen Anfragen. DSGVO-konform.</dd>
+
+          <dt data-i18n="algorithm_card_a11y_label">Barrierefreiheit</dt>
+          <dd data-i18n="algorithm_card_a11y">BITV 2.0 / WCAG 2.1 AA. Vollständig keyboard-navigierbar (Tab, Enter, ESC). Screen-Reader-Labels (ARIA).</dd>
+
+          <dt data-i18n="algorithm_card_lang_label">Sprachen</dt>
+          <dd data-i18n="algorithm_card_lang">Suchindex: Deutsch + Englisch. UI-Anzeige: 6 Sprachen (DE/EN/TR/UA/KR/LS). Datensatztitel bleiben in der Originalsprache der Stadt Wiesbaden.</dd>
+        </dl>
+        <p class="algorithm-card-source">
+          <a href="https://ai.hel.fi/de/ai-register/" target="_blank" rel="noopener" data-i18n="algorithm_card_inspired">
+            Vorbild: Helsinki AI Register ↗
+          </a>
+        </p>
+      </section>
+    </div>
+  </aside>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4 data-i18n="footer_sources">DATENQUELLEN</h4>
+        <p data-i18n="footer_sources_body">opendata.cloud.wiesbaden.de (Piveau) · Umweltbundesamt (UBA, Luftdaten) · Tankerkönig MTS-K (Spritpreise) · Statistisches Bundesamt (Destatis, VPI) · OpenStreetMap/Overpass & Nominatim · Mietspiegel & Bodenrichtwert Wiesbaden · Polizei Westhessen (PKS), ELW & Veranstaltungskalender der LH Wiesbaden · Tagesbetreuungsbericht der LH Wiesbaden · Geplant (Bürgerwissenschaft 2026): HLNUG, DWD</p>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="footer_update">AKTUALISIERUNG</h4>
+        <p data-i18n="footer_update_body">Verkehr 60 s · Luftqualität 5 min · Baustellen 24 h · Bevölkerung 30 d · Energie monatlich</p>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="footer_privacy">DATENSCHUTZ</h4>
+        <p data-i18n="footer_dsgvo">DSGVO- und HODaG-konform · Keine personenbezogenen Daten · Lizenz: CC BY 4.0</p>
+      </div>
+    </div>
+    <div class="footer-extra-links">
+      <a id="open-ai-register"><span data-i18n="ai_link">AI-Register</span></a>
+      <a id="open-meta-usage"><span data-i18n="meta_link">Nutzungs-Statistik</span></a>
+      <span style="color: var(--text-tertiary); font-size: 12px;">·</span>
+      <button id="pdf-snapshot-btn" type="button" class="btn-with-icon"
+              style="padding:6px 12px; background:transparent; color:var(--accent); border:1px solid var(--accent); border-radius:4px; cursor:pointer; font-family:inherit; font-size:12px;"
+              title="Stand der Stadt als PDF exportieren"><span data-icon="file-text" data-icon-size="14" aria-hidden="true"></span><span data-i18n="pdf_export_btn">PDF-Export</span></button>
+      <span style="color: var(--text-tertiary); font-size: 12px;">·</span>
+      <span style="display:inline-flex; align-items:center; gap:8px;">
+        <input type="text" id="address-input" placeholder="Adresse eingeben (z. B. Wilhelmstraße 1)" data-i18n-placeholder="address_placeholder"
+               style="padding:6px 10px; border:1px solid var(--border); border-radius:4px; background:var(--bg-secondary); color:var(--text-primary); font-family:inherit; font-size:12px; width:240px;">
+        <button id="address-search-btn" style="padding:6px 12px; background:var(--accent); color:white; border:none; border-radius:4px; cursor:pointer; font-family:inherit; font-size:12px;" data-i18n="address_button">Suchen</button>
+      </span>
+    </div>
+    <!-- v2.2 GSM dialect — Daten & Methodik block.
+         Mirrors the disclosure pattern used by dashboard-konjunktur.de (BMWK),
+         Destatis Atlas and Eurostat: every dashboard ships a citation form,
+         a Barrierefreiheit declaration, and an Impressum-style author block. -->
+    <div class="footer-gsm" role="complementary" aria-label="Daten und Methodik">
+      <div>
+        <h4 data-i18n="footer_gsm_cite_h">Zitierhinweis</h4>
+        <p data-i18n="footer_gsm_cite_intro">Bitte zitieren Sie diese Anwendung wie folgt:</p>
+        <cite data-i18n-html="footer_gsm_cite_body">Park, S. (2026). <em>Wiesbaden-Lagebild v2.8 — Datenbild der Landeshauptstadt</em> [Online-Anwendung, Stand 05.05.2026]. Abgerufen von&nbsp;<span id="cite-url"></span>.</cite>
+      </div>
+      <div>
+        <h4 data-i18n="footer_gsm_a11y_h">Barrierefreiheit</h4>
+        <p data-i18n="footer_gsm_a11y_body">Diese Anwendung orientiert sich an den Vorgaben der BITV 2.0 sowie WCAG 2.1 Stufe AA. Hinweise zu Barrieren oder Verbesserungsvorschläge nehmen wir per E-Mail entgegen. Eine Fassung in Leichter Sprache ist über die LS-Schaltfläche oben rechts verfügbar.</p>
+      </div>
+      <div>
+        <h4 data-i18n="footer_gsm_imp_h">Impressum &amp; Verantwortung</h4>
+        <p data-i18n="footer_gsm_imp_body">Konzept, Datenkuratierung und Umsetzung: Sujin Park. Diese Anwendung ist eine eigenständige Arbeitsprobe und steht in keinem dienstlichen Verhältnis zur Landeshauptstadt Wiesbaden. Datenquellen werden je Indikator ausgewiesen; Lizenz: CC BY 4.0.</p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span data-i18n="footer_credits">Konzept &amp; Datenaufbereitung: Sujin Park</span>
+      <span class="signature" data-i18n="signature">v2.8 · Stand 05.05.2026 · Initiativ-Arbeitsprobe</span>
+    </div>
+  </footer>
+  <!-- v2.7: cite-url is now populated inside applyTranslations() so it survives
+       language switches (data-i18n-html re-renders the cite block). -->
+
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,87 +1,124 @@
-# ─── Site ──────────────────────────────────────────────────────────────
-title:        "Sujin Park · Data Analyst"
-description:  >-
-  Data analyst building public-sector dashboards, AI-powered SaaS,
-  and multilingual tools. Based in Germany, open to EU positions.
-url:          "https://Sujin-Arin-DataWorld.github.io"
-baseurl:      ""
-lang:         "en"
-open_new_tab: true
+### Site Settings ###
+title               : Sujin-Arin Park · Data Analyst
+description         : >-
+                      Data Analyst — Public Sector & Business Intelligence |
+                      Power BI · SQL · Python · Open Data · Data Pipelines |
+                      Rhein-Main, Germany. Explore my portfolio to see data in action.
+baseurl             : ""            # Change to empty quotes if you are hosting your site at <your-username>.github.io directly
+repository          : Sujin-Arin-DataWorld/Sujin-Arin-DataWorld.github.io     # Change to <your-username>/<your-username>.github.io (or remove it if you don't need remote projects)
+remote_theme        : YoussefRaafatNasry/portfolYOU
+open_new_tab        : false                    # Opens external URLs in new tab (works for posts, projects and navbar only)
 
-# OpenGraph / Twitter card image. Replace with a 1200x630 banner later.
-image:        /assets/images/profile.jpg
-twitter:
-  card:       summary_large_image
 
-# ─── Author ────────────────────────────────────────────────────────────
-author:
-  name:      "Sujin-Arin Park"
-  image:     /assets/images/profile.jpg
-  email:     sujin.arin.park@gmail.com
-  github:    Sujin-Arin-DataWorld
-  # ↓ 본인 핸들 채워 넣으세요 (없으면 줄 통째로 지우기)
-  # linkedin: your-linkedin-slug
-  # kaggle:   your-kaggle-username
-  # medium:   your-medium-username
-
-# ─── Plugins ───────────────────────────────────────────────────────────
+### Plugins ###
 plugins:
   - jemoji
-  - jekyll-github-metadata
-  - jekyll-seo-tag
-  - jekyll-sitemap
-  - jekyll-feed
 
-# ─── Navbar ────────────────────────────────────────────────────────────
+
+
+### Navbar Settings ###
 nav_exclude:
-  - index.html
-  - pages/tags.html
-  - pages/404.html
-  - pages/index.md
+  - /pages/tags.html
+  - /pages/404.html
+  - /pages/index.md
+  - /documentation/partials/**
+  - /pages/blog.html
+  - /elements.html
+  - /docs.html
+  - /blog
+  - /elements
+  - /docs
+  - /blog/tags  # For Documentation Only
 
-# ─── Posts / Permalinks ────────────────────────────────────────────────
+### Navbar Settings ###
+navbar_links:
+  - title: About Me
+    url: /about/
+  - title: Projects
+    url: /projects/
+
+### Author Info ###
+author:
+  name              : Sujin-Arin Park
+  image             : /assets/img/photo.png
+# behance           : your_username
+# dribbble          : your_username
+  email             : sujin.arin.park@gmail.com
+# facebook          : your_username
+  github            : Sujin-Arin-DataWorld
+# gitlab            : your_username
+# instagram         : your_username
+# kaggle            : your_username
+  linkedin          : https://www.linkedin.com/in/sujin-arin-park/
+# medium            : your_username
+# soundcloud        : your_username
+# spotify           : your_username
+# stackoverflow     : your_user_id
+# tumblr            : your_username.tumblr.com
+# twitch            : your_username
+# twitter           : your_username
+# vimeo             : your_username
+# youtube           : your_channel_name
+# keybase           : your_username
+
+
+### Posts ###
 permalink: /blog/:title
 
-# ─── Collections ───────────────────────────────────────────────────────
+
+### Collections ###
 collections:
   projects:
     output: true
     permalink: /projects/:name
+  elements:                                             # For Documentation Only
+    output: true                                        # For Documentation Only
 
-# ─── Defaults ──────────────────────────────────────────────────────────
+
+### Disqus ###
+disqus:
+  shortname: your-short-name-disqus                     # Your website Shortname on disqus
+
+
+### Analytics ###
+analytics:
+  enabled: false                                        # Set true to enable analytics
+  google:
+    tracking_id: your-google-tracking-id
+
+
+### Buy me a coffee ###
+# See https://www.buymeacoffee.com/
+buymeacoffee:
+  enabled: false
+  username: your_username
+  color: "#007bff"
+  message: "Thank you for visiting."                    # Message to be displayed aside from the button for a few seconds.
+  description: "Support me on Buy me a coffee!"
+
+
+### Defaults for collections ###
 defaults:
-  - scope:
-      path: ""
-    values:
-      image: /assets/images/profile.jpg
   - scope:
       path: ""
       type: "projects"
     values:
       layout: "page"
+  - scope:                                              # For Documentation Only
+      path: ""                                          # For Documentation Only
+      type: "elements"                                  # For Documentation Only
+    values:                                             # For Documentation Only
+      layout: "element"                                 # For Documentation Only
   - scope:
       path: ""
       type: "posts"
     values:
-      comments: false
+      comments: false                                   # Set to true to enable disqus comments
 
-# ─── Analytics (optional) ──────────────────────────────────────────────
-analytics:
-  enabled: false
-  google:
-    tracking_id: ""
 
-# ─── Exclude from build ────────────────────────────────────────────────
+### Exclude from processing ###
 exclude:
   - README.md
+  - CONTRIBUTING.md
   - LICENSE
   - "*.log"
-  - "*.gemspec"
-  - docs/
-  - test/
-  - Gemfile
-  - Gemfile.lock
-  - screenshot.gif
-  - vendor/
-  - .jekyll-cache/
-  - node_modules/
