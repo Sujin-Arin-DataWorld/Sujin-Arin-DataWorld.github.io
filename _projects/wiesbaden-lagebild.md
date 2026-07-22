@@ -4,7 +4,7 @@ tools: [Open Data, Data Visualization, JavaScript, Leaflet, Chart.js, Python ETL
 image: /assets/img/wiesbaden-lagebild.svg
 description: A multilingual citizen dashboard for the City of Wiesbaden — official open data on housing, elections, childcare and mobility, with interactive maps across 26 districts.
 featured: true
-weight: 1
+weight: 2
 ---
 
 # Wiesbaden-Lagebild — Open-Data Citizen Dashboard
