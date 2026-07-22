@@ -1,27 +1,27 @@
-- name: Python
-  percentage: 90
-  color: success
+- name: Power BI (DAX, Power Query)
+  percentage: 85
+  color: primary
 
 - name: SQL
   percentage: 85
   color: info
 
 - name: Excel
-  percentage: 95
-  color: primary
-
-- name: API Integration
-  percentage: 80
-  color: warning
-
-- name: Machine Learning
-  percentage: 80
-  color: danger
-
-- name: Power BI
-  percentage: 85
+  percentage: 90
   color: secondary
 
+- name: Python (pandas)
+  percentage: 85
+  color: success
+
 - name: Data Visualization
-  percentage: 90
+  percentage: 88
   color: info
+
+- name: ETL & Data Pipelines
+  percentage: 75
+  color: warning
+
+- name: Automation & APIs (GitHub Actions)
+  percentage: 75
+  color: danger

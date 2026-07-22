@@ -12,9 +12,9 @@
         </div>
       </div>
       <div class="col-lg-8 col-md-6 text-left">
-        <h1 style="font-size: 2.5rem; font-weight: 700; margin-bottom: 20px; text-shadow: 0 2px 4px rgba(0,0,0,0.1);" class="wow animated fadeInUp" data-wow-delay=".1s">Turning Data into Actionable Insights</h1>
+        <h1 style="font-size: 2.5rem; font-weight: 700; margin-bottom: 20px; text-shadow: 0 2px 4px rgba(0,0,0,0.1);" class="wow animated fadeInUp" data-wow-delay=".1s">Turning Public Data into Clear Decisions</h1>
         <p style="font-size: 1.2rem; margin-bottom: 30px; opacity: 0.95;" class="wow animated fadeInUp" data-wow-delay=".15s">
-          Financial Data Analyst specializing in Python, SQL, Machine Learning & Data Visualization
+          Data Analyst — Public Sector &amp; Business Intelligence · Power BI, SQL, Python &amp; Open Data · Rhein-Main, Germany
         </p>
         <div class="wow animated fadeInUp" data-wow-delay=".2s">
           <a href="{{ site.baseurl }}/projects/" class="btn btn-light btn-lg mr-3" style="margin-right: 15px; font-weight: 600; box-shadow: 0 3px 8px rgba(0,0,0,0.1);">View Projects</a>
@@ -32,36 +32,8 @@
     <div class="section-divider" style="width: 70px; height: 4px; background: linear-gradient(90deg, #5665E9, #A271F8); margin: 0 auto;"></div>
   </div>
   <div class="row">
-    <!-- Fear & Greed 대시보드 프로젝트 (수동 추가) -->
-    {% assign fear_greed_project = site.projects | where: "name", "Fear & Greed Market Analysis Dashboard" | first %}
-    {% if fear_greed_project %}
-      <div class="col-md-6 mb-4">
-        <div class="card h-100 project-card" style="border: none; border-radius: 12px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.08);">
-          <div class="project-image position-relative">
-            <img src="{{ fear_greed_project.image }}" class="card-img-top" alt="{{ fear_greed_project.name }}" style="height: 200px; object-fit: cover;">
-            <div class="image-overlay position-absolute" style="top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(rgba(0,0,0,0.1), rgba(0,0,0,0.6));"></div>
-          </div>
-          <div class="card-body">
-            <h5 class="card-title" style="font-weight: 600; color: var(--text-primary);">{{ fear_greed_project.name }}</h5>
-            <p class="card-text" style="color: var(--text-secondary);">{{ fear_greed_project.description }}</p>
-            <div class="mb-3">
-              {% for tool in fear_greed_project.tools %}
-              <span class="badge badge-pill" style="background-color: rgba(86, 101, 233, 0.1); color: #5665E9; margin-right: 5px; margin-bottom: 5px; padding: 5px 10px; font-weight: 500;">{{ tool }}</span>
-              {% endfor %}
-            </div>
-            {% if fear_greed_project.external_url %}
-              <a href="{{ fear_greed_project.external_url }}" class="btn btn-sm" style="background: linear-gradient(135deg, #5665E9, #A271F8); color: white; font-weight: 500; padding: 5px 15px; border-radius: 20px;" target="_blank">View Dashboard</a>
-            {% else %}
-              <a href="{{ fear_greed_project.url | relative_url }}" class="btn btn-sm" style="background: linear-gradient(135deg, #5665E9, #A271F8); color: white; font-weight: 500; padding: 5px 15px; border-radius: 20px;">Detail Check</a>
-            {% endif %}
-          </div>
-        </div>
-      </div>
-    {% endif %}
-    
-    <!-- 다른 프로젝트들 (Fear & Greed 제외) -->
-    {% assign other_projects = site.projects | where_exp: "project", "project.name != 'Fear & Greed Market Analysis Dashboard'" %}
-    {% for project in other_projects limit:3 %}
+    {% assign featured_projects = site.projects | where: "featured", true | sort: "weight" %}
+    {% for project in featured_projects %}
     <div class="col-md-6 mb-4">
       <div class="card h-100 project-card" style="border: none; border-radius: 12px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.08);">
         <div class="project-image position-relative">
@@ -76,22 +48,22 @@
             <span class="badge badge-pill" style="background-color: rgba(86, 101, 233, 0.1); color: #5665E9; margin-right: 5px; margin-bottom: 5px; padding: 5px 10px; font-weight: 500;">{{ tool }}</span>
             {% endfor %}
           </div>
+          <a href="{{ project.url | relative_url }}" class="btn btn-sm" style="background: linear-gradient(135deg, #5665E9, #A271F8); color: white; font-weight: 500; padding: 5px 15px; border-radius: 20px;">Details</a>
           {% if project.external_url %}
-            <a href="{{ project.external_url }}" class="btn btn-sm" style="background: linear-gradient(135deg, #5665E9, #A271F8); color: white; font-weight: 500; padding: 5px 15px; border-radius: 20px;" target="_blank">View Project</a>
-          {% else %}
-            <a href="{{ project.url | relative_url }}" class="btn btn-sm" style="background: linear-gradient(135deg, #5665E9, #A271F8); color: white; font-weight: 500; padding: 5px 15px; border-radius: 20px;">Detail Check</a>
+            <a href="{{ project.external_url }}" class="btn btn-sm btn-outline-primary" style="font-weight: 500; padding: 5px 15px; border-radius: 20px;" target="_blank">Live</a>
           {% endif %}
         </div>
       </div>
     </div>
     {% endfor %}
   </div>
-  
+
   <!-- 모든 프로젝트 보기 버튼 -->
   <div class="text-center mt-4">
     <a href="{{ '/projects/' | relative_url }}" class="btn btn-outline-primary" style="border-radius: 20px; padding: 8px 25px; font-weight: 500;">View All Projects</a>
   </div>
 </div>
+
 <!-- 핵심 역량 섹션 -->
 <div class="container mt-5 mb-5 fade-in-element">
   <div class="section-header text-center mb-5">
@@ -106,7 +78,18 @@
             <i class="fas fa-chart-line fa-2x"></i>
           </div>
           <h4 style="color: var(--text-primary); font-weight: 600; margin-top: 15px;">Data Analysis</h4>
-          <p style="color: var(--text-secondary);">Discover meaningful patterns and trends in complex datasets to derive valuable business insights.</p>
+          <p style="color: var(--text-secondary);">Exploring, cleaning and interpreting data to surface meaningful patterns and answer real questions.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4 mb-4">
+      <div class="card h-100 border-0 competency-card" style="border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); background-color: var(--card-bg);">
+        <div class="card-body">
+          <div class="icon-container mb-3 mx-auto rounded-circle d-flex align-items-center justify-content-center" style="width: 80px; height: 80px; background: linear-gradient(135deg, #5665E9, #A271F8); color: white;">
+            <i class="fas fa-chart-pie fa-2x"></i>
+          </div>
+          <h4 style="color: var(--text-primary); font-weight: 600; margin-top: 15px;">Business Intelligence</h4>
+          <p style="color: var(--text-secondary);">Building Power BI data models, DAX measures and interactive dashboards that make KPIs easy to act on.</p>
         </div>
       </div>
     </div>
@@ -116,19 +99,8 @@
           <div class="icon-container mb-3 mx-auto rounded-circle d-flex align-items-center justify-content-center" style="width: 80px; height: 80px; background: linear-gradient(135deg, #5665E9, #A271F8); color: white;">
             <i class="fas fa-robot fa-2x"></i>
           </div>
-          <h4 style="color: var(--text-primary); font-weight: 600; margin-top: 15px;">Machine Learning</h4>
-          <p style="color: var(--text-secondary);">Develop predictive models to enable data-driven decision making and automated solutions.</p>
-        </div>
-      </div>
-    </div>
-    <div class="col-md-4 mb-4">
-      <div class="card h-100 border-0 competency-card" style="border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); background-color: var(--card-bg);">
-        <div class="card-body">
-          <div class="icon-container mb-3 mx-auto rounded-circle d-flex align-items-center justify-content-center" style="width: 80px; height: 80px; background: linear-gradient(135deg, #5665E9, #A271F8); color: white;">
-            <i class="fas fa-desktop fa-2x"></i>
-          </div>
-          <h4 style="color: var(--text-primary); font-weight: 600; margin-top: 15px;">Data Visualization</h4>
-          <p style="color: var(--text-secondary);">Communicate complex information through clear and intuitive visual representations for better understanding.</p>
+          <h4 style="color: var(--text-primary); font-weight: 600; margin-top: 15px;">Pipelines &amp; Automation</h4>
+          <p style="color: var(--text-secondary);">Ingesting data from many sources and automating recurring reports end-to-end — with APIs and GitHub Actions.</p>
         </div>
       </div>
     </div>
@@ -139,94 +111,94 @@
 <div class="py-5 mt-5 fade-in-element achievements-section" style="background: linear-gradient(to right, rgba(86, 101, 233, 0.05), rgba(162, 113, 248, 0.05)); border-radius: 12px;">
   <div class="container">
     <div class="section-header text-center mb-5">
-      <h2 class="section-title" style="font-weight: 700; color: var(--text-primary); margin-bottom: 15px;">Achievements by the Numbers</h2>
+      <h2 class="section-title" style="font-weight: 700; color: var(--text-primary); margin-bottom: 15px;">At a Glance</h2>
       <div class="section-divider" style="width: 70px; height: 4px; background: linear-gradient(90deg, #5665E9, #A271F8); margin: 0 auto;"></div>
     </div>
     <div class="row text-center">
       <div class="col-md-3 col-6 mb-4">
         <div class="achievement-item p-3" style="background-color: var(--card-bg); border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.05);">
-          <h2 class="display-4 font-weight-bold counter" style="background: linear-gradient(135deg, #5665E9, #A271F8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; color: #5665E9;">7+</h2>
-          <p style="color: var(--text-secondary); font-weight: 500;">Completed Projects</p>
+          <h2 class="display-4 font-weight-bold counter" style="background: linear-gradient(135deg, #5665E9, #A271F8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; color: #5665E9;">8+</h2>
+          <p style="color: var(--text-secondary); font-weight: 500;">Projects Built</p>
         </div>
       </div>
       <div class="col-md-3 col-6 mb-4">
         <div class="achievement-item p-3" style="background-color: var(--card-bg); border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.05);">
-          <h2 class="display-4 font-weight-bold counter" style="background: linear-gradient(135deg, #5665E9, #A271F8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; color: #5665E9;">10+</h2>
-          <p style="color: var(--text-secondary); font-weight: 500;">Technologies & Tools</p>
+          <h2 class="display-4 font-weight-bold counter" style="background: linear-gradient(135deg, #5665E9, #A271F8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; color: #5665E9;">IHK</h2>
+          <p style="color: var(--text-secondary); font-weight: 500;">Certified Data Analyst</p>
         </div>
       </div>
       <div class="col-md-3 col-6 mb-4">
         <div class="achievement-item p-3" style="background-color: var(--card-bg); border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.05);">
-          <h2 class="display-4 font-weight-bold counter" style="background: linear-gradient(135deg, #5665E9, #A271F8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; color: #5665E9;">5+</h2>
-          <p style="color: var(--text-secondary); font-weight: 500;">Data Analysis Fields</p>
+          <h2 class="display-4 font-weight-bold counter" style="background: linear-gradient(135deg, #5665E9, #A271F8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; color: #5665E9;">12+</h2>
+          <p style="color: var(--text-secondary); font-weight: 500;">Tools &amp; Technologies</p>
         </div>
       </div>
       <div class="col-md-3 col-6 mb-4">
         <div class="achievement-item p-3" style="background-color: var(--card-bg); border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.05);">
-          <h2 class="display-4 font-weight-bold counter" style="background: linear-gradient(135deg, #5665E9, #A271F8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; color: #5665E9;">1+</h2>
-          <p style="color: var(--text-secondary); font-weight: 500;">Years Experience</p>
+          <h2 class="display-4 font-weight-bold counter" style="background: linear-gradient(135deg, #5665E9, #A271F8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; color: #5665E9;">4</h2>
+          <p style="color: var(--text-secondary); font-weight: 500;">Languages (KO/DE/EN/ZH)</p>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- 데이터 인사이트 섹션 -->
+<!-- 프로젝트 하이라이트 섹션 -->
 <div class="container mt-5 mb-5 fade-in-element">
   <div class="section-header text-center mb-5">
-    <h2 class="section-title" style="font-weight: 700; color: var(--text-primary); margin-bottom: 15px;">Data Insights</h2>
+    <h2 class="section-title" style="font-weight: 700; color: var(--text-primary); margin-bottom: 15px;">Project Highlights</h2>
     <div class="section-divider" style="width: 70px; height: 4px; background: linear-gradient(90deg, #5665E9, #A271F8); margin: 0 auto;"></div>
   </div>
   <div class="row">
-    <!-- 첫 번째 인사이트 카드 -->
+    <!-- Wiesbaden -->
     <div class="col-md-4 mb-4">
       <div class="card h-100 border-0 insight-card" style="border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); background-color: var(--card-bg); overflow: hidden;">
         <div class="card-body">
           <div class="insight-header mb-3 d-flex align-items-center">
             <div class="insight-icon rounded-circle d-flex align-items-center justify-content-center mr-3" style="min-width: 50px; height: 50px; background: linear-gradient(135deg, #5665E9, #A271F8); color: white;">
-              <i class="fas fa-chart-line"></i>
+              <i class="fas fa-city"></i>
             </div>
-            <h5 class="card-title mb-0" style="color: var(--text-primary); font-weight: 600;">Financial Market Predictability</h5>
+            <h5 class="card-title mb-0" style="color: var(--text-primary); font-weight: 600;">Open Data for a City</h5>
           </div>
-          <p class="card-text" style="color: var(--text-secondary);">Through time series analysis of financial markets, I discovered that prediction accuracy can be improved up to 75% under specific conditions.</p>
+          <p class="card-text" style="color: var(--text-secondary);">The Wiesbaden-Lagebild turns official open data — statistics, elections, housing, mobility — into one multilingual citizen dashboard with interactive maps.</p>
           <div class="text-center mt-4">
-            <img src="/assets/img/insight1.jpg" alt="Financial Market Analysis" class="img-fluid rounded enhanced-image" style="max-height: 150px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+            <img src="/assets/img/wiesbaden-lagebild.svg" alt="Wiesbaden-Lagebild" class="img-fluid rounded enhanced-image" style="max-height: 150px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 새로운 Fear & Greed 인사이트 카드 -->
+    <!-- beingSmart -->
     <div class="col-md-4 mb-4">
       <div class="card h-100 border-0 insight-card" style="border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); background-color: var(--card-bg); overflow: hidden;">
         <div class="card-body">
           <div class="insight-header mb-3 d-flex align-items-center">
             <div class="insight-icon rounded-circle d-flex align-items-center justify-content-center mr-3" style="min-width: 50px; height: 50px; background: linear-gradient(135deg, #5665E9, #A271F8); color: white;">
-              <i class="fas fa-brain"></i>
+              <i class="fas fa-cogs"></i>
             </div>
-            <h5 class="card-title mb-0" style="color: var(--text-primary); font-weight: 600;">Fear & Greed Market Dynamics</h5>
+            <h5 class="card-title mb-0" style="color: var(--text-primary); font-weight: 600;">A Pipeline That Runs Itself</h5>
           </div>
-          <p class="card-text" style="color: var(--text-secondary);">Analysis of Fear & Greed Index revealed that technology stocks show 15% better returns during extreme fear periods, while safe-haven assets outperform during greed.</p>
+          <p class="card-text" style="color: var(--text-secondary);">beingSmart ingests market data, computes indicators, classifies the market regime and generates an AI-assisted report — fully automated every business day via GitHub Actions.</p>
           <div class="text-center mt-4">
-            <img src="/assets/images/fear_greed_preview.png" alt="Fear & Greed Analysis" class="img-fluid rounded enhanced-image" style="max-height: 150px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+            <img src="/assets/img/beingsmart.svg" alt="beingSmart pipeline" class="img-fluid rounded enhanced-image" style="max-height: 150px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 세 번째 인사이트 카드 -->
+    <!-- SkinStrategyLab -->
     <div class="col-md-4 mb-4">
       <div class="card h-100 border-0 insight-card" style="border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); background-color: var(--card-bg); overflow: hidden;">
         <div class="card-body">
           <div class="insight-header mb-3 d-flex align-items-center">
             <div class="insight-icon rounded-circle d-flex align-items-center justify-content-center mr-3" style="min-width: 50px; height: 50px; background: linear-gradient(135deg, #5665E9, #A271F8); color: white;">
-              <i class="fas fa-comments"></i>
+              <i class="fas fa-sitemap"></i>
             </div>
-            <h5 class="card-title mb-0" style="color: var(--text-primary); font-weight: 600;">Social Media and Stock Price Correlation</h5>
+            <h5 class="card-title mb-0" style="color: var(--text-primary); font-weight: 600;">From Logic to Product</h5>
           </div>
-          <p class="card-text" style="color: var(--text-secondary);">Research on correlation between social media sentiment analysis and stock price movements revealed that 32% of stock fluctuations within 24 hours can be explained by social media trends.</p>
+          <p class="card-text" style="color: var(--text-secondary);">SkinStrategyLab is a rules-based recommendation engine with AI photo analysis — a full-stack, GDPR-conscious product deployed on web and mobile.</p>
           <div class="text-center mt-4">
-            <img src="/assets/img/insight2.jpg" alt="Social Media Analysis" class="img-fluid rounded enhanced-image" style="max-height: 150px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+            <img src="/assets/img/skinstrategylab.svg" alt="SkinStrategyLab" class="img-fluid rounded enhanced-image" style="max-height: 150px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
           </div>
         </div>
       </div>
@@ -247,6 +219,18 @@
         <div class="row text-center">
           <div class="col-4 col-md-2 mb-4">
             <div class="tech-item" style="transition: transform 0.3s ease;">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/c/cf/New_Power_BI_Logo.svg" alt="Power BI" class="img-fluid tech-icon" style="max-height: 60px;">
+              <p class="mt-2 mb-0" style="color: var(--text-primary); font-weight: 500;">Power BI</p>
+            </div>
+          </div>
+          <div class="col-4 col-md-2 mb-4">
+            <div class="tech-item" style="transition: transform 0.3s ease;">
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg" alt="SQL" class="img-fluid tech-icon" style="max-height: 60px; filter: var(--tech-icon-filter);">
+              <p class="mt-2 mb-0" style="color: var(--text-primary); font-weight: 500;">SQL</p>
+            </div>
+          </div>
+          <div class="col-4 col-md-2 mb-4">
+            <div class="tech-item" style="transition: transform 0.3s ease;">
               <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" alt="Python" class="img-fluid tech-icon" style="max-height: 60px; filter: var(--tech-icon-filter);">
               <p class="mt-2 mb-0" style="color: var(--text-primary); font-weight: 500;">Python</p>
             </div>
@@ -259,26 +243,14 @@
           </div>
           <div class="col-4 col-md-2 mb-4">
             <div class="tech-item" style="transition: transform 0.3s ease;">
-              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/numpy/numpy-original.svg" alt="NumPy" class="img-fluid tech-icon" style="max-height: 60px; filter: var(--tech-icon-filter);">
-              <p class="mt-2 mb-0" style="color: var(--text-primary); font-weight: 500;">NumPy</p>
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg" alt="Git" class="img-fluid tech-icon" style="max-height: 60px; filter: var(--tech-icon-filter);">
+              <p class="mt-2 mb-0" style="color: var(--text-primary); font-weight: 500;">Git</p>
             </div>
           </div>
           <div class="col-4 col-md-2 mb-4">
             <div class="tech-item" style="transition: transform 0.3s ease;">
-              <img src="https://upload.wikimedia.org/wikipedia/commons/0/05/Scikit_learn_logo_small.svg" alt="Scikit-learn" class="img-fluid tech-icon" style="max-height: 60px; filter: var(--tech-icon-filter);">
-              <p class="mt-2 mb-0" style="color: var(--text-primary); font-weight: 500;">Scikit-learn</p>
-            </div>
-          </div>
-          <div class="col-4 col-md-2 mb-4">
-            <div class="tech-item" style="transition: transform 0.3s ease;">
-              <img src="https://avatars.githubusercontent.com/u/5486329?s=200&v=4" alt="KNIME" class="img-fluid tech-icon" style="max-height: 60px; filter: var(--tech-icon-filter);">
-              <p class="mt-2 mb-0" style="color: var(--text-primary); font-weight: 500;">KNIME</p>
-            </div>
-          </div>
-          <div class="col-4 col-md-2 mb-4">
-            <div class="tech-item" style="transition: transform 0.3s ease;">
-              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg" alt="SQL" class="img-fluid tech-icon" style="max-height: 60px; filter: var(--tech-icon-filter);">
-              <p class="mt-2 mb-0" style="color: var(--text-primary); font-weight: 500;">SQL</p>
+              <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/scikitlearn/scikitlearn-original.svg" alt="scikit-learn" class="img-fluid tech-icon" style="max-height: 60px;">
+              <p class="mt-2 mb-0" style="color: var(--text-primary); font-weight: 500;">scikit-learn</p>
             </div>
           </div>
         </div>
@@ -286,11 +258,12 @@
     </div>
   </div>
 </div>
+
 <!-- 서비스 섹션 -->
 <div class="py-5 mt-5 fade-in-element service-section" style="background: linear-gradient(to right, rgba(86, 101, 233, 0.05), rgba(162, 113, 248, 0.05)); border-radius: 12px;">
   <div class="container">
     <div class="section-header text-center mb-5">
-      <h2 class="section-title" style="font-weight: 700; color: var(--text-primary); margin-bottom: 15px;">Service Areas</h2>
+      <h2 class="section-title" style="font-weight: 700; color: var(--text-primary); margin-bottom: 15px;">What I Do</h2>
       <div class="section-divider" style="width: 70px; height: 4px; background: linear-gradient(90deg, #5665E9, #A271F8); margin: 0 auto;"></div>
     </div>
     <div class="row">
@@ -298,10 +271,10 @@
         <div class="card h-100 border-0 service-card" style="border-radius: 12px; background: linear-gradient(135deg, #5665E9, #A271F8); overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,0.15);">
           <div class="card-body text-center">
             <div class="service-icon-container mb-3 mx-auto rounded-circle d-flex align-items-center justify-content-center" style="width: 80px; height: 80px; background-color: rgba(255, 255, 255, 0.2);">
-              <i class="fas fa-search-dollar fa-2x text-white"></i>
+              <i class="fas fa-landmark fa-2x text-white"></i>
             </div>
-            <h4 class="text-white font-weight-bold">Financial Data Analysis</h4>
-            <p class="text-white opacity-90">Market trend analysis, investment portfolio optimization, risk assessment, and predictive modeling</p>
+            <h4 class="text-white font-weight-bold">Public Sector &amp; Open Data</h4>
+            <p class="text-white opacity-90">Making official open data usable — dashboards, maps and analyses for administrations and citizens.</p>
           </div>
         </div>
       </div>
@@ -309,28 +282,29 @@
         <div class="card h-100 border-0 service-card" style="border-radius: 12px; background: linear-gradient(135deg, #5665E9, #A271F8); overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,0.15);">
           <div class="card-body text-center">
             <div class="service-icon-container mb-3 mx-auto rounded-circle d-flex align-items-center justify-content-center" style="width: 80px; height: 80px; background-color: rgba(255, 255, 255, 0.2);">
-              <i class="fas fa-users fa-2x text-white"></i>
-            </div>
-            <h4 class="text-white font-weight-bold">Customer Data Analysis</h4>
-            <p class="text-white opacity-90">Customer segmentation, purchase pattern analysis, churn prediction, and targeted marketing optimization</p>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-4 mb-4">
-        <div class="card h-100 border-0 service-card" style="border-radius: 12px; background: linear-gradient(135deg, #5665E9, #A271F8); overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,0.15);">
-          <div class="card-body text-center">
-            <div class="service-icon-container mb-3 mx-auto rounded-circle d-flex align-items-center justify-content-center" style="width: 80px; height: 80px; background-color: rgba(255, 255, 255, 0.2);">
-              <i class="fas fa-chart-pie fa-2x text-white"></i>
+              <i class="fas fa-chart-bar fa-2x text-white"></i>
             </div>
             <h4 class="text-white font-weight-bold">Business Intelligence</h4>
-            <p class="text-white opacity-90">Custom dashboard development, KPI monitoring, business performance analysis, and decision support</p>
+            <p class="text-white opacity-90">Power BI data models, DAX measures, KPI dashboards and reporting that supports decisions.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 mb-4">
+        <div class="card h-100 border-0 service-card" style="border-radius: 12px; background: linear-gradient(135deg, #5665E9, #A271F8); overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,0.15);">
+          <div class="card-body text-center">
+            <div class="service-icon-container mb-3 mx-auto rounded-circle d-flex align-items-center justify-content-center" style="width: 80px; height: 80px; background-color: rgba(255, 255, 255, 0.2);">
+              <i class="fas fa-cogs fa-2x text-white"></i>
+            </div>
+            <h4 class="text-white font-weight-bold">Pipelines &amp; Automation</h4>
+            <p class="text-white opacity-90">ETL from multiple sources, data-quality checks, and recurring reports automated end-to-end.</p>
           </div>
         </div>
       </div>
     </div>
   </div>
 </div>
-<!-- 여정 섹션 --><!-- 개선된 여정 섹션 -->
+
+<!-- 여정 섹션 -->
 <div class="container mt-5 mb-5 fade-in-element">
   <div class="section-header text-center mb-5">
     <h2 class="section-title" style="font-weight: 700; color: var(--text-primary); margin-bottom: 15px;">My Data Analyst Journey</h2>
@@ -339,108 +313,85 @@
   <div class="row align-items-center">
     <div class="col-md-6 mb-4">
       <div class="journey-content p-4" style="border-radius: 12px; background-color: var(--card-bg); box-shadow: 0 5px 15px rgba(0,0,0,0.08);">
-        <p style="color: var(--text-secondary);">I started my Weiterbildung program in Germany in May 2024 to become a data analyst. Through this program, I've immersed myself in the world of data analysis, learning various technologies and tools.</p>
-        <p style="color: var(--text-secondary);">Beginning with Excel and progressing to Python, SQL, and machine learning, I've systematically built my skills while working on data analysis projects. Now approaching the final month, I'm preparing for the IHK certification exam.</p>
+        <p style="color: var(--text-secondary);">I began my data-analytics <em>Weiterbildung</em> in Germany in 2024 and earned the <strong>IHK Data Analyst</strong> certificate. Along the way I moved from Excel to Python, SQL, Power BI and machine learning — always by building real projects.</p>
+        <p style="color: var(--text-secondary);">Since then I've focused on <strong>public-sector open data, Business Intelligence and data pipelines</strong>, and I'm now looking for a data-analyst role in the Rhein-Main region.</p>
         <div class="mt-4">
           <h5 style="color: var(--text-primary); font-weight: 600; position: relative; padding-left: 15px;">
             <span style="position: absolute; width: 5px; height: 70%; background: linear-gradient(135deg, #5665E9, #A271F8); left: 0; top: 15%; border-radius: 3px;"></span>
-            Future Goals
+            Goals
           </h5>
           <ul class="goal-list" style="list-style-type: none; padding-left: 0;">
             <li style="color: var(--text-secondary); margin-bottom: 10px; position: relative; padding-left: 30px;">
               <i class="fas fa-check-circle" style="color: #5665E9; position: absolute; left: 0; top: 2px;"></i>
-              Secure a junior data analyst position at a German company
+              A data-analyst role in the Rhein-Main region — public sector welcome
             </li>
             <li style="color: var(--text-secondary); margin-bottom: 10px; position: relative; padding-left: 30px;">
               <i class="fas fa-check-circle" style="color: #5665E9; position: absolute; left: 0; top: 2px;"></i>
-              Build business intelligence systems using Power BI and SQL
+              Build Business Intelligence &amp; reporting with Power BI and SQL
             </li>
             <li style="color: var(--text-secondary); margin-bottom: 10px; position: relative; padding-left: 30px;">
               <i class="fas fa-check-circle" style="color: #5665E9; position: absolute; left: 0; top: 2px;"></i>
-              Solve real business problems using machine learning models
+              Design reliable data pipelines and automate recurring reporting
             </li>
           </ul>
         </div>
       </div>
     </div>
     <div class="col-md-6 mb-4">
-      <!-- 개선된 여정 시각화 -->
       <div class="journey-visualization" style="background-color: var(--card-bg); border-radius: 12px; padding: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); height: 100%;">
         <div class="journey-path">
-          <!-- Journey Step 1 -->
           <div class="journey-step">
             <div class="journey-milestone">
               <div class="milestone-dot" style="background: linear-gradient(135deg, #5665E9, #A271F8);"></div>
               <div class="milestone-line"></div>
             </div>
             <div class="journey-details">
-              <div class="journey-year">May-June</div>
+              <div class="journey-year">2024</div>
               <div class="journey-title">Fundamentals</div>
-              <div class="journey-description">Introduction to Data Analytics, Excel Data Analysis, Presentation & Communication</div>
+              <div class="journey-description">Data Analytics foundations, Excel, communication &amp; presentation</div>
             </div>
           </div>
-          
-          <!-- Journey Step 2 -->
           <div class="journey-step">
             <div class="journey-milestone">
               <div class="milestone-dot" style="background: linear-gradient(135deg, #5665E9, #A271F8);"></div>
               <div class="milestone-line"></div>
             </div>
             <div class="journey-details">
-              <div class="journey-year">July-August</div>
-              <div class="journey-title">Programming Basics</div>
-              <div class="journey-description">Python Programming Fundamentals, Python for Data Analysts, Motivation Coaching</div>
+              <div class="journey-year">2024</div>
+              <div class="journey-title">Programming &amp; Databases</div>
+              <div class="journey-description">Python for data analysis, SQL and relational databases</div>
             </div>
           </div>
-          
-          <!-- Journey Step 3 -->
           <div class="journey-step">
             <div class="journey-milestone">
               <div class="milestone-dot" style="background: linear-gradient(135deg, #5665E9, #A271F8);"></div>
               <div class="milestone-line"></div>
             </div>
             <div class="journey-details">
-              <div class="journey-year">Sept-Oct</div>
-              <div class="journey-title">Data Management & Visualization</div>
-              <div class="journey-description">Databases and SQL, Power BI, Statistical Analysis Methods</div>
+              <div class="journey-year">2024–25</div>
+              <div class="journey-title">BI &amp; Advanced Analytics</div>
+              <div class="journey-description">Power BI, statistics, machine learning, APIs, agile project work</div>
             </div>
           </div>
-          
-          <!-- Journey Step 4 -->
           <div class="journey-step">
             <div class="journey-milestone">
               <div class="milestone-dot" style="background: linear-gradient(135deg, #5665E9, #A271F8);"></div>
               <div class="milestone-line"></div>
             </div>
             <div class="journey-details">
-              <div class="journey-year">Nov-Dec</div>
-              <div class="journey-title">Advanced Analytics</div>
-              <div class="journey-description">Machine Learning, API Interfaces, Agile Project Management</div>
+              <div class="journey-year">2025</div>
+              <div class="journey-title">IHK Certification &amp; Projects</div>
+              <div class="journey-description">IHK Data Analyst certificate; end-to-end projects (Wiesbaden, beingSmart, SkinStrategyLab)</div>
             </div>
           </div>
-          
-          <!-- Journey Step 5 (Current) -->
-          <div class="journey-step">
-            <div class="journey-milestone">
-              <div class="milestone-dot" style="background: linear-gradient(135deg, #5665E9, #A271F8);"></div>
-              <div class="milestone-line"></div>
-            </div>
-            <div class="journey-details">
-              <div class="journey-year">May 2025</div>
-              <div class="journey-title">Final Project & Certification</div>
-              <div class="journey-description">Job Application Training, IHK Certification Exam, Final Project Completion</div>
-            </div>
-          </div>
-          
-          <!-- Journey Step 6 (Future) -->
           <div class="journey-step future-step">
             <div class="journey-milestone">
               <div class="milestone-dot" style="background: linear-gradient(135deg, #5665E9, #A271F8); opacity: 0.5;"></div>
             </div>
             <div class="journey-details">
-              <div class="journey-year">Future</div>
-              <div class="journey-title">Data Analyst Career</div>
-              <div class="journey-description">Starting my career as a Data Analyst in a German company</div>
+              <div class="journey-year">Next</div>
+              <div class="journey-title">Data Analyst — Rhein-Main</div>
+              <div class="journey-description">Joining a team where I can turn data into decisions, in the public sector or BI</div>
             </div>
           </div>
         </div>
@@ -547,7 +498,6 @@
   font-style: italic;
 }
 
-/* Hover effects */
 .journey-step:hover .journey-details {
   transform: translateX(5px);
   transition: transform 0.3s ease;
@@ -558,68 +508,61 @@
   transition: transform 0.3s ease;
 }
 
-/* Responsive adjustments */
 @media (max-width: 768px) {
   .journey-year {
     font-size: 1rem;
   }
-  
+
   .journey-title {
     font-size: 0.95rem;
   }
-  
+
   .journey-description {
     font-size: 0.85rem;
   }
 }
 
-/* Dark mode adjustments */
 @media (prefers-color-scheme: dark) {
   .milestone-dot {
     box-shadow: 0 0 0 4px rgba(86, 101, 233, 0.3);
   }
-  
+
   .journey-step:hover .milestone-dot {
     box-shadow: 0 0 0 6px rgba(86, 101, 233, 0.4);
   }
 }
 </style>
 
-<!-- 최근 활동 타임라인 - 수정된 버전 -->
+<!-- 최근 활동 타임라인 -->
 <div class="container mt-5 mb-5 fade-in-element">
   <div class="section-header text-center mb-5">
-    <h2 class="section-title" style="font-weight: 700; color: var(--text-primary); margin-bottom: 15px;">Recent Activities</h2>
+    <h2 class="section-title" style="font-weight: 700; color: var(--text-primary); margin-bottom: 15px;">Recent Highlights</h2>
     <div class="section-divider" style="width: 70px; height: 4px; background: linear-gradient(90deg, #5665E9, #A271F8); margin: 0 auto;"></div>
   </div>
-  
-  <!-- 새로운 타임라인 구조 -->
+
   <div class="timeline-container">
-    <!-- 타임라인 아이템 1 (새로 추가) -->
-<div class="timeline-block">
-  <div class="timeline-dot" style="background: linear-gradient(135deg, #5665E9, #A271F8);"></div>
-  <div class="timeline-content" style="background-color: var(--card-bg); color: var(--text-primary);">
-    <h5 style="font-weight: 600; color: var(--text-primary);">Preparing for IHK Certification Exam</h5>
-    <span class="timeline-date"><i class="fas fa-clock mr-1"></i>05.05.2025</span>
-    <p style="color: var(--text-secondary);">Preparing for the IHK Data Analyst certification and planning my final project</p>
-  </div>
-</div>
-    <!-- 타임라인 아이템 2 -->
     <div class="timeline-block">
       <div class="timeline-dot" style="background: linear-gradient(135deg, #5665E9, #A271F8);"></div>
       <div class="timeline-content" style="background-color: var(--card-bg); color: var(--text-primary);">
-        <h5 style="font-weight: 600; color: var(--text-primary);">Final Project: Stock Portfolio Analysis System</h5>
-        <span class="timeline-date"><i class="fas fa-clock mr-1"></i> 29.04.2025</span>
-        <p style="color: var(--text-secondary);">Built a machine learning model for sentiment-driven stock prediction, using Python, FinBERT, and interactive visualization with Streamlit & Plotly</p>
+        <h5 style="font-weight: 600; color: var(--text-primary);">Wiesbaden-Lagebild — Open-Data Citizen Dashboard</h5>
+        <span class="timeline-date"><i class="fas fa-clock mr-1"></i>2025</span>
+        <p style="color: var(--text-secondary);">Built a multilingual open-data dashboard for the City of Wiesbaden: statistics, elections, housing and interactive maps in a single self-contained web app.</p>
       </div>
     </div>
-    
-    <!-- 타임라인 아이템 3 -->
     <div class="timeline-block">
       <div class="timeline-dot" style="background: linear-gradient(135deg, #5665E9, #A271F8);"></div>
       <div class="timeline-content" style="background-color: var(--card-bg); color: var(--text-primary);">
-        <h5 style="font-weight: 600; color: var(--text-primary);">Completed Machine Learning Algorithms</h5>
-        <span class="timeline-date"><i class="fas fa-clock mr-1"></i> 4 months ago</span>
-        <p style="color: var(--text-secondary);">Finished machine learning course and conducted a stock trend analysis project using predictive models</p>
+        <h5 style="font-weight: 600; color: var(--text-primary);">beingSmart — Automated Data Pipeline</h5>
+        <span class="timeline-date"><i class="fas fa-clock mr-1"></i> 2025</span>
+        <p style="color: var(--text-secondary);">Designed an end-to-end pipeline (ingest → indicators → regime → report) that runs itself daily on GitHub Actions, with an AI-assisted summary and a backtesting engine.</p>
+      </div>
+    </div>
+    <div class="timeline-block">
+      <div class="timeline-dot" style="background: linear-gradient(135deg, #5665E9, #A271F8);"></div>
+      <div class="timeline-content" style="background-color: var(--card-bg); color: var(--text-primary);">
+        <h5 style="font-weight: 600; color: var(--text-primary);">IHK Data Analyst — Certified</h5>
+        <span class="timeline-date"><i class="fas fa-clock mr-1"></i> 2025</span>
+        <p style="color: var(--text-secondary);">Completed a one-year, IHK-certified data-analytics Weiterbildung at Data Smart GmbH — Power BI, SQL, Python, statistics and machine learning.</p>
       </div>
     </div>
   </div>
@@ -627,7 +570,6 @@
 
 <!-- 새로운 타임라인 스타일 -->
 <style>
-/* 새로운 타임라인 스타일 */
 .timeline-container {
   position: relative;
   width: 100%;
@@ -722,36 +664,34 @@
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
 }
 
-/* 반응형 타임라인 */
 @media screen and (max-width: 768px) {
   .timeline-container::after {
     left: 31px;
   }
-  
+
   .timeline-block {
     width: 100%;
     padding-left: 70px;
     padding-right: 25px;
     left: 0 !important;
   }
-  
+
   .timeline-dot {
     left: 17px !important;
     right: auto !important;
   }
-  
+
   .timeline-content::after {
     left: -10px !important;
     right: auto !important;
   }
 }
 
-/* 다크모드에서 그림자 조정 */
 @media (prefers-color-scheme: dark) {
   .timeline-content {
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
   }
-  
+
   .timeline-block:hover .timeline-content {
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
   }

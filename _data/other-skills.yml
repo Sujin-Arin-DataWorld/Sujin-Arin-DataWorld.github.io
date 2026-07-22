@@ -1,15 +1,19 @@
-- name: Financial Analysis
+- name: Business Intelligence & Reporting
   percentage: 85
   color: info
 
+- name: Open Data & Public-Sector Analytics
+  percentage: 80
+  color: success
+
 - name: Data Storytelling
   percentage: 90
-  color: success
+  color: primary
+
+- name: Process Automation
+  percentage: 78
+  color: warning
 
 - name: Statistical Analysis
   percentage: 75
-  color: warning
-
-- name: Business Intelligence
-  percentage: 85
   color: danger

@@ -1,8 +1,10 @@
 ---
 name: Superstore Sales Dashboard (Power BI)
-tools: [Power BI, Data Visualization]
+tools: [Power BI, DAX, Data Visualization]
 image: /assets/img/sales-overview.jpg
 description: Interactive sales dashboard built with Power BI, analyzing revenue, profit, and product performance
+featured: true
+weight: 2
 ---
 
 # Superstore Sales Dashboard (Power BI)
