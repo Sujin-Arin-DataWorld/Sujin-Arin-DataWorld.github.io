@@ -1,7 +1,7 @@
 ---
 name: SkinStrategyLab — Data-Driven Recommendation Engine
 tools: [TypeScript, React, Supabase, SQL, AI Vision, GDPR]
-image: /assets/img/skinstrategylab.svg
+image: /assets/img/skinstrategylab-app.png
 description: A rules-based skincare recommendation engine with AI photo analysis — a full-stack, GDPR-conscious product deployed on web and mobile, including a B2B embed widget with usage metering.
 featured: true
 weight: 4
