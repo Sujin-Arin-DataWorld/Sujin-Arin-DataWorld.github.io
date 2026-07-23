@@ -11,7 +11,7 @@ weight: 1
   <div class="col-md-8">
     <p>Hi, I am <strong>{{ site.author.name }}</strong> 👋</p>
     <p>I am a <strong>data analyst</strong> based in Frankfurt am Main, focused on <strong>public-sector &amp; open data, Business Intelligence, and data pipelines</strong>. My mission is to turn complex data into clear, trustworthy insights that support better decisions — for administrations, teams, and citizens.</p>
-    <p>I am a <strong>career changer (Quereinsteigerin)</strong>: after a university degree (recognized in Germany), I completed a one-year, IHK-certified data-analytics <em>Weiterbildung</em> at Data Smart GmbH and have been building end-to-end data projects ever since. I work in <strong>Power BI, SQL, Python and Excel</strong>, and I speak <strong>Korean (native), German (C1), English and Chinese</strong>.</p>
+    <p>I am a <strong>career changer (Quereinsteigerin)</strong>: after a university degree (recognized in Germany), I completed a one-year, IHK-certified data-analytics <em>Weiterbildung</em> at Data Smart GmbH and have been building end-to-end data projects ever since. I work in <strong>Power BI, SQL, Python and Excel</strong>, and I speak <strong>Korean (native), German (C1) and English</strong>.</p>
     <p>I am open to roles in the <strong>Rhein-Main region</strong> — Frankfurt, Wiesbaden, Mainz, Gießen — including the public sector (öffentlicher Dienst).</p>
   </div>
   <div class="col-md-4 mt-md-0 mt-4">
