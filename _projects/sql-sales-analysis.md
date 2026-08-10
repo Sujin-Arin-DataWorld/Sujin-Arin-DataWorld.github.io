@@ -2,27 +2,26 @@
 name: Sales Data Analysis (SQL)
 tools: [SQL, Database]
 image: /assets/img/sql-project-thumbnail.png
-description: Sales data analysis using SQL – customer & product reports, RFM segmentation, and ABC/Pareto classification
+description: Sales data analysis in SQL alone, building consolidated customer and product reports as views.
 ---
 
 # Sales Data Analysis (SQL Only)
 
-## 📊 Overview
-- **Stack**: SQL Server (Azure SQL)
-- **Goal**: Build consolidated **customer** and **product** reports via SQL, then derive actionable insights with **RFM** and **ABC/Pareto**.
+Built on SQL Server (Azure SQL), with no BI tool and no Python in the pipeline. The goal was to see how far consolidated reporting gets using views alone, so that anything downstream can read a single clean table instead of re-deriving the same metrics.
 
-## 🗃️ Data
-- **gold.fact_sales** — orders, sales_amount, quantity, order_date, keys  
-- **gold.dim_customers** — customer attributes  
-- **gold.dim_products** — product attributes, category, cost
+## Data
 
----
+Three tables in a gold layer:
 
-## 🧩 Customer Report (View)
-Key metrics: total_orders, total_sales, total_quantity, **recency** (months since last order), **lifespan**, **AOV**, **avg_monthly_spending**, **age_group**, **customer_segment** (VIP/Regular/New).
+- `gold.fact_sales`: orders, sales_amount, quantity, order_date and the join keys
+- `gold.dim_customers`: customer attributes
+- `gold.dim_products`: product attributes, category, cost
 
-**View:** `gold.report_customers`  
-**SQL:** [12.Report_Customer.sql](/sql/12.Report_Customer.sql)
+## Customer report (view)
+
+The view `gold.report_customers` consolidates total_orders, total_sales, total_quantity, recency in months since the last order, lifespan, average order value, average monthly spending, age_group, and a customer_segment of VIP, Regular or New.
+
+Full SQL: [12.Report_Customer.sql](/sql/12.Report_Customer.sql)
 
 ```sql
 -- excerpt
@@ -51,3 +50,6 @@ SELECT ..., -- (see full SQL)
        CASE WHEN total_orders=0 THEN 0 ELSE total_sales/total_orders END AS AOV,
        CASE WHEN lifespan=0 THEN total_sales ELSE total_sales/lifespan END AS avg_monthly_spending
 FROM customer_aggregation;
+```
+
+The two CASE guards matter more than they look. A customer with zero orders and a customer whose first and last order fall in the same month both divide by zero otherwise, and both are common in real data.

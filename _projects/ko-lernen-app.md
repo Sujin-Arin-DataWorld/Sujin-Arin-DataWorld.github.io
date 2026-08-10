@@ -1,33 +1,29 @@
 ---
-name: Hangul Sori (한글소리) — Korean Learning App
+name: "Hangul Sori (한글소리): Korean Learning App"
 tools: [Flutter, Dart, Firebase, Firestore, Cloud Functions]
 image: /assets/img/hangul-sori.png
-description: A Korean-learning app built around a hanok courtyard and two mascots (a tiger, a magpie) instead of flashcard drills — turn any textbook page into your own vocabulary list with a photo.
+description: A Korean-learning app built around a hanok courtyard and two mascots, a tiger and a magpie, instead of flashcard drills. Turn any textbook page into your own vocabulary list with a photo.
 weight: 5
 ---
 
-# Hangul Sori (한글소리) — Korean Learning App
+# Hangul Sori (한글소리): Korean Learning App
 
-**A Korean trainer that trades flashcard grind for a place** — a quiet hanok courtyard where two companions guide the way: a tiger for vocabulary and grammar, a magpie for quick games. Built end-to-end with Flutter and Firebase, from data model to store-ready Android build.
+A Korean trainer that gives you a place instead of a drill list. The app is set in a quiet hanok courtyard with two companions: a tiger for vocabulary and grammar, a magpie for quick games. Built end to end with Flutter and Firebase, from the data model to a store-ready Android build.
 
 ## What it does
 
-- Learning framed as a **hanok courtyard experience** instead of a drill list — German, English and Korean UI
-- **Photo → word list**: turn any textbook page into your own vocabulary set with a single photo
-- Structured curriculum toward **A1 → B2**, with spaced-repetition review sessions
-- **100% offline, no ads** — designed to respect a learner's time and data
-- **Progress tracking per learner**, modeled in Firestore with security rules that keep each user's data private
+- Learning is framed as a hanok courtyard rather than a deck of cards, with a German, English and Korean interface
+- **Photo to word list**: point the camera at a textbook page and it becomes your own vocabulary set
+- A structured curriculum from A1 to B2, with spaced-repetition review sessions
+- Fully offline and ad-free
+- Per-learner progress modeled in Firestore, with security rules that keep each user's data private
 
 ## Engineering
 
-- **Flutter/Dart** app for Android and iOS from a single codebase
-- **Firebase backend**: Authentication, Firestore (with index design and security rules), Cloud Functions, Storage
-- CI-friendly project layout with automated tests and a documented release process (Play Console guide, privacy policy)
+Flutter and Dart give Android and iOS from one codebase. Firebase handles the rest: Authentication, Firestore with its own index design and security rules, Cloud Functions and Storage. The project layout is CI-friendly, with automated tests and a documented release process covering the Play Console listing and the privacy policy.
 
-## What it demonstrates
+## What I took from it
 
-- Modeling **learning data** (progress, repetition intervals, error rates) so it can later be analyzed
-- Shipping discipline: store listing, privacy policy, beta-install guide — the unglamorous parts done properly
-- Bridging my language background (Korean native, German C1) with software engineering and product design
+The part that carried over into my analytics work was modelling the learning data itself: progress, repetition intervals and error rates all had to be stored in a shape that could be analysed later, not just displayed. The rest of the lesson was shipping discipline. Store listing, privacy policy and beta-install guide are the unglamorous half, and skipping any of them means the app never reaches anyone.
 
 > The repository is private; a code walkthrough is available on request.

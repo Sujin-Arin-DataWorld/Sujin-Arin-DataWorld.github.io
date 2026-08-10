@@ -1,104 +1,59 @@
 ---
-name: Financial News Sentiment Analysis Project
+name: Financial News Sentiment Analysis
 tools: [Python, NLP, FinBERT, AlphaVantage, GDELTDoc, Data Visualization]
 image: /assets/img/financial-sentiment-analysis.png
-description: Sentiment analysis of 9,235 financial and economic news articles collected from 01.01.23 to 12.31.24 using keyword-based search
+description: Sentiment analysis of 9,235 financial and economic news articles collected from January 2023 to December 2024. My IHK final project.
 ---
 
-# Financial News Sentiment Analysis Project
+# Financial News Sentiment Analysis
 
-## Project Overview
-This project analyzes the sentiment of 9,235 news articles collected from January 2023 to December 2024, using specific keyword groups related to economic, political, and financial topics. This represents the first phase of a larger research initiative that will eventually combine news sentiment with stock price data to explore correlations between media sentiment and market movements.
+My IHK final project. I collected 9,235 news articles published between January 2023 and December 2024, classified their sentiment with FinBERT, and shipped the result as a dashboard and an open dataset.
 
-## Data Collection Methodology
-Articles were collected using AlphaVantage API and GDELTDoc, focusing on 10 keyword groups:
+## Collecting the articles
 
-- Trump_Trade_Policy
-- Russia_Ukraine_Conflict  
-- Monetary_Policy
-- Market_Indicators
-- Economic_Indicators
-- Financial_Markets
-- Tech_Sector
-- Global_Trade
-- Energy_Oil
-- Stock_Market
+The articles came from the AlphaVantage API and GDELTDoc, searched across ten keyword groups:
 
-Each keyword group contained specific search terms to ensure comprehensive coverage of relevant news. The collection process involved daily API calls with rate limiting to avoid throttling, followed by deduplication and content validation steps.
+Trump_Trade_Policy, Russia_Ukraine_Conflict, Monetary_Policy, Market_Indicators, Economic_Indicators, Financial_Markets, Tech_Sector, Global_Trade, Energy_Oil, Stock_Market.
 
-### Data Preprocessing
-- Cleaned HTML and special characters from article text
-- Removed duplicate articles based on title and content similarity
-- Filtered out articles shorter than 100 words
-- Applied language detection to ensure English-only content
-- Extracted publication dates, sources, and categories for segmentation
+Each group held its own set of search terms. Collection ran as daily API calls with rate limiting so the sources would not throttle me, and every batch went through deduplication and content validation before it was kept.
 
-## Sentiment Analysis Approach
-The collected articles were processed using FinBERT, a BERT-based model specifically fine-tuned for financial sentiment analysis. This model provides more accurate sentiment classification for financial texts compared to general-purpose sentiment analyzers, distinguishing between positive, negative, and neutral sentiments with greater precision in financial contexts.
+Cleaning took more effort than collecting. I stripped HTML and special characters, dropped duplicates by title and content similarity, removed anything under 100 words, ran language detection to keep the set English-only, and extracted publication date, source and category so the data could be segmented later.
 
-### Sentiment Distribution
-- **Positive articles**: 32.7% (3,020 articles)
-- **Neutral articles**: 45.8% (4,230 articles)
-- **Negative articles**: 21.5% (1,985 articles)
+## Classifying sentiment
 
-## Machine Learning Methodology
-For this project, I explored machine learning models to identify patterns between news sentiment and other features:
+I used FinBERT, a BERT model fine-tuned on financial text. General-purpose sentiment models read financial language badly, both because the neutral register of financial reporting confuses them and because the vocabulary carries meanings they were never trained on.
 
-- **Models Explored**: Implemented RandomForest and GradientBoosting classifiers to categorize market movements
-- **Feature Engineering**: Created temporal features and integrated sentiment indicators with economic data
-- **Hyperparameter Exploration**: Used Optuna framework to test different parameter combinations
-- **Cross-Validation**: Implemented validation techniques to evaluate generalizability
+The final distribution across 9,235 articles:
 
-The models helped identify potential relationships between sentiment patterns and market indicators, though further refinement is needed to improve predictive capabilities.
+| Sentiment | Share | Articles |
+|---|---|---|
+| Neutral | 45.8% | 4,230 |
+| Positive | 32.7% | 3,020 |
+| Negative | 21.5% | 1,985 |
 
-## Key Findings
+## Modelling
 
-### Topic-Based Sentiment Analysis
-- **Tech Sector**: Demonstrated the most positive sentiment overall, particularly around AI advancements and semiconductor industry news
-- **Russia-Ukraine Conflict**: Showed predominantly negative sentiment, with brief positive shifts during ceasefire discussions
-- **Monetary Policy**: Exhibited cyclical sentiment patterns aligned with Federal Reserve announcements
+I then tested whether sentiment carried any signal about market movement. RandomForest and GradientBoosting classifiers ran over temporal features combined with sentiment indicators and economic data, with Optuna searching the parameter space and cross-validation checking that the results generalized.
 
-### Temporal Patterns
-- Identified a lag between major news events and subsequent sentiment shifts
-- Detected weekday vs. weekend sentiment variation, with weekend news showing more extreme sentiment (both positive and negative)
-- Observed increased sentiment volatility during earnings seasons
+The models found relationships worth noting but nothing I would call predictive. That is the honest summary, and it is the part of the project I would want to discuss.
 
-### Source Analysis
-- Financial news from specialized sources showed more consistent sentiment classification
-- General news outlets demonstrated higher sentiment volatility on the same topics
+## What the data showed
 
-## 🚀 Interactive Dashboard & Dataset
+Tech-sector coverage was the most positive overall, concentrated around AI and semiconductor news. Russia-Ukraine coverage ran negative throughout, with short positive spells during ceasefire discussions. Monetary-policy sentiment moved in cycles that tracked Federal Reserve announcements.
 
-### Explore Our Live Analysis Dashboard
-- **[🔍 View Interactive Dashboard](https://sujin-arin-dataworldappio-4zijytn9sndcbia7s69mab.streamlit.app/)**: Experience the complete analysis through our interactive Streamlit dashboard featuring:
-  - Real-time sentiment trend visualization
-  - Keyword frequency analysis
-  - Sector-specific sentiment comparisons
-  - Advanced filtering options
-  - Custom visualization capabilities
+Two temporal patterns stood out. Sentiment shifts lagged behind the events that caused them, and weekend coverage was more extreme in both directions than weekday coverage. Volatility also rose during earnings seasons.
 
-### Resources
-- **[📊 Download Complete Dataset (CSV)](/assets/data/financial_news_sentiment.csv)**: Access the full dataset with 9,235 analyzed news articles to conduct your own exploration and analysis.
+Source type mattered as well: specialist financial outlets produced more consistent classifications than general news outlets writing about the same topic.
 
-## Future Work
-The next phase of this project will combine the sentiment analysis results with stock price data to investigate potential correlations between news sentiment and market movements. This comprehensive analysis will help understand how media sentiment might influence or reflect market behavior across different sectors and timeframes.
+## Dashboard and dataset
 
-### Planned Enhancements
-- Refinement of machine learning models to improve prediction accuracy
-- Integration with additional market data sources
-- Implementation of more sophisticated time-series analysis techniques
-- Development of sector-specific sentiment indicators
-- Exploration of relationships between news events and market movements
-- Creation of a sentiment index for major market sectors
+- **[Interactive dashboard](https://sujin-arin-dataworldappio-4zijytn9sndcbia7s69mab.streamlit.app/)**: sentiment trends over time, keyword frequency, sector comparisons and filtering, built in Streamlit.
+- **[Full dataset (CSV)](/assets/data/financial_news_sentiment.csv)**: all 9,235 classified articles, free to download and re-analyse.
 
-## Tech Stack
-- **Python**: Primary programming language
-- **AlphaVantage API**: Financial news data source
-- **GDELTDoc**: Global news monitoring
-- **FinBERT**: Financial sentiment analysis model
-- **Pandas**: Data manipulation and analysis
-- **Matplotlib/Seaborn**: Data visualization
-- **Plotly**: Interactive charts and visualizations
-- **Jupyter Notebook**: Analysis documentation
-- **Streamlit**: Interactive data dashboard
-- **Optuna**: Hyperparameter exploration framework
+## Where it goes next
+
+The obvious next step is joining the sentiment series to stock price data to test whether the correlation holds up under proper time-series analysis. That is the version of this project I actually want to build, and the current models are not good enough for it yet.
+
+## Tech stack
+
+Python with pandas for the analysis, AlphaVantage and GDELTDoc for the data, FinBERT for classification, Optuna for hyperparameter search, Matplotlib, Seaborn and Plotly for the charts, Jupyter for the working notebooks, and Streamlit for the dashboard.

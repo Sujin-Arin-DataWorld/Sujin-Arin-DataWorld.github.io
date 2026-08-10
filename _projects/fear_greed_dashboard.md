@@ -2,14 +2,14 @@
 name: Fear & Greed Market Analysis Dashboard
 tools: [Python, Plotly, Data Analysis]
 image: /assets/img/fear_greed_preview.png
-description: An interactive dashboard analyzing the relationship between market sentiment (Fear & Greed Index) and stock performance across different sectors.
+description: An interactive dashboard on how market sentiment, measured by the Fear & Greed Index, lines up with stock performance across sectors.
 category: finance
 weight: 6
 ---
 
 # Fear & Greed Market Analysis Dashboard
 
-This project analyzes the relationship between the Fear & Greed Index and stock market performance. Based on data from January 2023 to March 2025, it visualizes which stocks perform well during fear and greed market phases.
+This project looks at how the Fear & Greed Index lines up with stock market performance. It covers January 2023 to March 2025 and shows which stocks hold up during fear phases and which ones give the gains back after greed phases.
 
 <div class="embed-responsive">
   <iframe src="/assets/fear_greed_dashboard.html" height="800px" width="100%" frameborder="0" style="border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);"></iframe>
@@ -17,16 +17,11 @@ This project analyzes the relationship between the Fear & Greed Index and stock 
 
 {% include elements/button.html link="/assets/fear_greed_dashboard.html" text="Explore Interactive Dashboard" %}
 
-## Key Features
+## What the dashboard does
 
-- Identification of stocks that perform well during fear periods (Fear & Greed Index ≤ 25)
-- Analysis of stocks that decline after greed periods (Fear & Greed Index ≥ 75)
-- Volume analysis by stock groups
-- Interactive filtering by sector groups
+It isolates the stocks that perform during fear periods (index at or below 25) and the ones that decline after greed periods (index at or above 75), adds volume analysis per stock group, and lets you filter by sector group.
 
-## Stocks and Sectors Analyzed
-
-The dashboard analyzes the following stocks across different sectors:
+## Stocks and sectors analysed
 
 | Ticker | Company/ETF | Sector Group |
 |--------|-------------|--------------|
@@ -41,17 +36,10 @@ The dashboard analyzes the following stocks across different sectors:
 | CAT | Caterpillar | Industrials |
 | GLD | Gold ETF | Safe-Haven |
 
-The analysis groups stocks into sectors to identify how different parts of the market respond to changes in market sentiment. This helps reveal patterns such as:
+Grouping by sector is what makes the comparison readable. Individual tickers move for their own reasons, but the sector level is where a sentiment pattern either appears or does not.
 
-- Which sectors perform best during periods of market fear
-- Which stocks show resilience during sentiment shifts
-- How trading volume across sectors changes with market sentiment
+## What the data showed
 
-## Key Findings
+Technology stocks returned roughly 15% more during extreme fear periods. Gold (GLD) did its job and outperformed during greed periods. Consumer staples were the steadiest holding regardless of sentiment, and trading volume rose across every sector at both sentiment extremes.
 
-- Technology stocks show approximately 15% better returns during extreme fear periods
-- Safe-haven assets like gold (GLD) outperform during periods of market greed
-- Consumer staples demonstrate the most stable performance regardless of market sentiment
-- Trading volume increases significantly across all sectors during sentiment extremes
-
-
+One caveat worth stating: this is a two-year window on ten tickers. The patterns are suggestive, not established.

@@ -1,20 +1,20 @@
 ---
-name: Wiesbaden-Lagebild — Open-Data Citizen Dashboard
+name: "Wiesbaden-Lagebild: Open-Data Citizen Dashboard"
 tools: [Open Data, Data Visualization, JavaScript, Leaflet, Chart.js, Python ETL]
 image: /assets/img/wiesbaden-lagebild.png
-description: A multilingual citizen dashboard for the City of Wiesbaden — official open data on housing, elections, childcare and mobility, with interactive maps across 26 districts.
+description: A multilingual citizen dashboard for the City of Wiesbaden. Official open data on housing, elections, childcare and mobility, with all 26 Ortsbezirke on interactive maps.
 featured: true
 weight: 2
 ---
 
-# Wiesbaden-Lagebild — Open-Data Citizen Dashboard
+# Wiesbaden-Lagebild: Open-Data Citizen Dashboard
 
-**A self-contained, multilingual dashboard that turns the official open data of the State capital Wiesbaden into something citizens can actually explore.**
+A self-contained, multilingual dashboard that makes the official open data of the state capital Wiesbaden explorable without downloading anything.
 
-- **6 views**: Home · Everyday Life · Housing · Democracy · Participation · Data
+- **6 views**: Home, Everyday Life, Housing, Democracy, Participation, Data
 - **5 languages**: German, English, Turkish, Ukrainian, Korean
-- **26 city districts** (Ortsbezirke) on interactive Leaflet maps — election turnout 2026 vs 2021, rents, land values, EV charging, childcare coverage
-- **4 citizen-participation features**, incl. a defect reporter (Mängelmelder) and a "data wish" vote that emails the top-3 requested datasets to the city's open-data team
+- **26 city districts** (Ortsbezirke) on interactive Leaflet maps, covering election turnout 2026 against 2021, rents, land values, EV charging and childcare coverage
+- **4 citizen-participation features**, including a defect reporter (Mängelmelder) and a "data wish" vote that emails the three most requested datasets to the city's open-data team
 
 ## ▶ Live Demo
 
@@ -27,26 +27,23 @@ weight: 2
 
 ## Why I built it
 
-Wiesbaden's open-data portal publishes 254 datasets — but for anonymous visitors there is **no preview, no chart, no map**. Anyone who wants to know what's inside a dataset has to download a CSV and open Excel. I wanted to show what the same data can do when it's prepared for people instead of file formats.
+Wiesbaden's open-data portal publishes 254 datasets, but an anonymous visitor gets no preview, no chart and no map. To find out what is inside a dataset you have to download a CSV and open Excel. I wanted to see what the same data looks like when it is prepared for people rather than for file formats.
 
 ## Data Sources
 
 | Source | Datasets | License |
 |---|---|---|
-| opendata.cloud.wiesbaden.de | Mietspiegel 2025, asking rents 2007–2024, land values 2000–2024, election turnout 2026/2021, EV charging points, childcare coverage | CC BY 4.0 |
-| OpenStreetMap | 26 district boundaries + city boundary, fuel stations, charging points | ODbL |
+| opendata.cloud.wiesbaden.de | Mietspiegel 2025, asking rents 2007 to 2024, land values 2000 to 2024, election turnout 2026 and 2021, EV charging points, childcare coverage | CC BY 4.0 |
+| OpenStreetMap | 26 district boundaries plus city boundary, fuel stations, charging points | ODbL |
 
 ## How it works
 
-- **Python ETL scripts** fetch, clean and validate each dataset (encoding fixes, German number formats, district-name normalization against a reference list) and emit compact JS data modules.
-- A **build script** inlines all libraries and data into one self-contained HTML file — no backend, no tracking, works offline.
-- **Leaflet + Chart.js** render the maps and charts; a small i18n layer drives the 5 languages.
-- Accessibility: table alternatives for charts, keyboard navigation, high-contrast text.
+Python ETL scripts fetch, clean and validate each dataset. That means fixing encodings, parsing German number formats, and normalizing district names against a reference list, because the administrative spellings drift between years. The scripts emit compact JS data modules, and a build script inlines every library and dataset into a single HTML file. No backend, no tracking, and it works offline.
 
-## What it demonstrates
+Leaflet and Chart.js handle the maps and charts, with a small i18n layer driving the five languages. Charts have table alternatives, navigation works from the keyboard, and text meets high-contrast requirements.
 
-- End-to-end ownership: raw open data → ETL → data model → visualization → citizen-facing product
-- Working with **real, messy administrative data** (statistical district codes, changing formats across years)
-- Public-sector context: data licenses, privacy (no personal data, no tracking), accessibility (BITV-aware)
+## What I took from it
+
+Most of the effort went into the messy parts: statistical district codes that do not match their published names, formats that change from one year to the next, and licence terms that decide what you are allowed to show. The visualization was the easy half. Working in a public-sector context also meant treating privacy and BITV accessibility as constraints from the start rather than as a final checklist.
 
 *Companion deliverables: a formal improvement proposal for the city's open-data portal (inline dataset explorer, modeled on Singapore's data.gov.sg) and a citizen-science micro-climate pilot concept ("Hitzeinsel Wiesbaden", modeled on CurieuzeNeuzen Flanders).*

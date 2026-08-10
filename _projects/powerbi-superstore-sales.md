@@ -2,71 +2,41 @@
 name: Superstore Sales Dashboard (Power BI)
 tools: [Power BI, DAX, Data Visualization]
 image: /assets/img/sales-overview.jpg
-description: Interactive sales dashboard built with Power BI, analyzing revenue, profit, and product performance
+description: Interactive Power BI sales dashboard covering revenue, profit and product performance, including a page dedicated to loss-making SKUs.
 featured: false
 weight: 6
 ---
 
 # Superstore Sales Dashboard (Power BI)
 
-## 📊 Overview
-- **Tool**: Power BI
-- **Goal**: To explore sales data through interactive dashboards, highlighting sales trends, profitability, and product performance.
+A four-page Power BI report over the Superstore dataset, built to answer where the money comes from and, more usefully, where it leaks out. The data model joins orders (date, amount, profit, quantity), products (category and sub-category) and customers (segment and region).
 
-## 🗂️ Data Sources
-- Orders (order date, amount, profit, quantity)
-- Products (category, sub-category)
-- Customers (segments, regions)
+## Overview
 
----
-
-## 📈 Dashboard Pages
-
-### 1. Overview
-- Total Sales, Profit, Margin, and Orders
-- Monthly sales trend vs previous month
-- Sales by Category, Segment, Region, and State
+Total sales, profit, margin and order count, with the monthly trend against the previous month and a breakdown by category, segment, region and state.
 
 ![Overview](/assets/img/sales-overview.jpg)
 
----
+## Category analysis
 
-### 2. Category Analysis
-- Profit by category and sub-category
-- Profit% vs Sales scatter plot
-- Profit% trend over time
-- Customer count & AOV by sub-category
+Profit by category and sub-category, a profit-percentage against sales scatter plot, the profit-percentage trend over time, and customer count and average order value per sub-category.
 
 ![Category](/assets/img/sales-category.jpg)
 
----
+## Loss-making products
 
-### 3. Loss-Making Products
-- Top 10 unprofitable products
-- Loss distribution by category
-- Loss trends by month
-- Loss analysis by quantity & category
+The page I find most useful. It ranks the ten worst products by loss, shows how those losses distribute across categories, tracks them by month, and breaks them down by quantity so you can tell a slow bleed from a single bad order.
 
 ![Loss-Making](/assets/img/sales-loss.jpg)
 
----
+## Profitable products
 
-### 4. Profitable Products
-- Top profitable items
-- Contribution to overall profit
-- Sub-category trends
-- Category-level profitability
+Top earners, their contribution to overall profit, sub-category trends and category-level profitability.
 
 ![Profitable](/assets/img/sales-profitable.jpg)
 
----
+## What the report shows
 
-## 📥 Download
-- [Download Power BI file (.pbix)](/reports/salesReport_PowerBI.pbix)
+Sales concentrate in a small number of categories, which is the usual Pareto shape. Office Supplies and Technology carry the profit, while parts of the Furniture range lose money order after order. Splitting profitable and unprofitable SKUs onto their own pages makes that split obvious at a glance, which a single combined view never managed.
 
----
-
-## ✅ Insights
-- Sales are concentrated in a few key categories (Pareto effect).
-- Office Supplies and Technology categories dominate profitability, while certain furniture products drive losses.
-- Visual segmentation enables clear identification of **profitable vs. unprofitable SKUs**.
+[Download the Power BI file (.pbix)](/reports/salesReport_PowerBI.pbix)
